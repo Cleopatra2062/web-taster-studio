@@ -1,17 +1,18 @@
 /* ==========================================
    HỆ THỐNG QUẢN LÝ BẢNG XẾP HẠNG TOP 10
-   - Hiển thị Top 1 Diệt Quái trên nút BXH
-   - Lọc theo Bản đồ & Anh hùng
-   - Đồng bộ Firebase + LocalStorage
+   - Hoạt động mượt mà trên máy (localStorage)
+   - Sẵn sàng kết nối Firebase khi bạn dán URL mới vào LEADERBOARD_FIREBASE_URL
    ========================================== */
 
-const LEADERBOARD_FIREBASE_URL = "https://orc-killer-default-rtdb.asia-southeast1.firebasedatabase.app";
+const LEADERBOARD_FIREBASE_URL = ""; // Để trống khi chưa có URL Firebase mới
+const LOCAL_STORAGE_LB_KEY = "orc_killer_leaderboard_v2";
 
 let currentPlayerName = "Chiến Binh";
 let leaderboardData = [];
 let currentSortMode = 'TIME'; // 'TIME' hoặc 'KILLS'
 let currentMapFilter = 'ALL';
 let currentHeroFilter = 'ALL';
+let isSavingScore = false;
 
 const HERO_DISPLAY_MAP = {
     'GUNNER': '<span style="color:#fde047;" title="Xạ Thủ Vàng">🎯 Xạ Thủ</span>',
@@ -38,6 +39,13 @@ function escapeLbHtml(unsafe) {
     return (unsafe || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
+// Xóa sạch bộ nhớ đệm của hệ thống cũ (Review + Leaderboard v1)
+function clearLegacyLeaderboardCache() {
+    localStorage.removeItem('orc_killer_leaderboard');
+    localStorage.removeItem('orc_killer_reviews');
+    localStorage.removeItem('orc_killer_device_id');
+}
+
 // Cập nhật tên người hạng 1 (theo số quái diệt) lên nút Bảng Xếp Hạng
 function updateTop1KillerBadge() {
     const badge = document.getElementById('top1KillerBadge');
@@ -45,7 +53,7 @@ function updateTop1KillerBadge() {
 
     if (leaderboardData.length === 0) {
         badge.innerHTML = '👑 Chưa có';
-        badge.title = 'Chưa có dữ liệu';
+        badge.title = 'Chưa có kỷ lục nào';
         return;
     }
 
@@ -58,52 +66,56 @@ function updateTop1KillerBadge() {
     badge.title = `Top 1 Diệt Quái: ${topKiller.name} (${topKiller.kills} quái)`;
 }
 
+// Tải dữ liệu BXH (Ưu tiên Firebase nếu có URL, mặc định dùng localStorage)
 async function loadLeaderboard() {
-    if (LEADERBOARD_FIREBASE_URL) {
+    if (LEADERBOARD_FIREBASE_URL && LEADERBOARD_FIREBASE_URL.trim() !== "") {
+        const tbody = document.getElementById('leaderboardBody');
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #38bdf8; padding: 16px;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>`;
+        }
         try {
-            const res = await fetch(`${LEADERBOARD_FIREBASE_URL}/leaderboard.json?orderBy="${queryField}"&limitToLast=25`);
+            const res = await fetch(`${LEADERBOARD_FIREBASE_URL}/leaderboard.json`);
             if (res.ok) {
                 const data = await res.json();
-                if (data) {
-                    // Gắn thêm firebaseKey vào từng bản ghi để có thể ghi đè khi trùng tên
+                if (data && typeof data === 'object') {
                     leaderboardData = Object.entries(data).map(([key, val]) => ({
                         ...val,
                         firebaseKey: key
                     }));
-                    localStorage.setItem('orc_killer_leaderboard', JSON.stringify(leaderboardData));
+                    localStorage.setItem(LOCAL_STORAGE_LB_KEY, JSON.stringify(leaderboardData));
                 } else {
                     leaderboardData = [];
-                    localStorage.removeItem('orc_killer_leaderboard');
+                    localStorage.removeItem(LOCAL_STORAGE_LB_KEY);
                 }
                 renderLeaderboard();
                 return;
             }
         } catch (err) {
-            console.warn("Không thể tải BXH từ server, dùng dữ liệu cục bộ:", err);
+            console.warn("Không kết nối được Firebase, dùng dữ liệu cục bộ:", err);
         }
     }
 
-    const saved = localStorage.getItem('orc_killer_leaderboard');
+    // Đọc từ localStorage
+    const saved = localStorage.getItem(LOCAL_STORAGE_LB_KEY);
     if (saved) {
         try {
             leaderboardData = JSON.parse(saved);
         } catch (e) {
             leaderboardData = [];
         }
+    } else {
+        leaderboardData = [];
     }
     renderLeaderboard();
 }
 
-// Thêm kỷ lục mới khi Game Over
-let isSavingScore = false; // Biến cờ chặn gửi trùng lên server
-
-// Hàm tìm bản ghi trùng tên trên BXH (không phân biệt hoa thường)
+// Tìm bản ghi trùng tên trên BXH (không phân biệt hoa thường)
 function findExistingPlayerByName(name) {
     const cleanName = (name || "").trim().toLowerCase();
     return leaderboardData.find(entry => (entry.name || "").trim().toLowerCase() === cleanName);
 }
 
-// Lưu hoặc cập nhật kỷ lục (Không tạo bản ghi trùng tên, ưu tiên số quái giết nhiều nhất)
+// Lưu hoặc cập nhật kỷ lục mới
 async function addScoreToLeaderboard(name, timeSurvived, kills, heroClass, mapType) {
     if (isSavingScore) return;
     isSavingScore = true;
@@ -112,25 +124,25 @@ async function addScoreToLeaderboard(name, timeSurvived, kills, heroClass, mapTy
     const newTime = Math.floor(timeSurvived);
     const newKills = kills || 0;
 
-    // Kiểm tra xem tên này đã có trên bảng xếp hạng chưa
+    await loadLeaderboard();
+
     const existingIndex = leaderboardData.findIndex(
         entry => (entry.name || "").trim().toLowerCase() === finalName.toLowerCase()
     );
 
+    const hasFirebase = LEADERBOARD_FIREBASE_URL && LEADERBOARD_FIREBASE_URL.trim() !== "";
+
     if (existingIndex !== -1) {
         const oldEntry = leaderboardData[existingIndex];
-
-        // Lấy số quái giết nhiều nhất làm hạng mới (nếu bằng quái thì xét thời gian sinh tồn)
         const isNewRecordBetter = (newKills > oldEntry.kills) || (newKills === oldEntry.kills && newTime > oldEntry.time);
 
         if (!isNewRecordBetter) {
-            // Kỷ lục cũ vẫn cao hơn -> Giữ nguyên hạng cũ, không lưu đè
             isSavingScore = false;
             return;
         }
 
         const updatedEntry = {
-            name: oldEntry.name, // Giữ nguyên tên cũ
+            name: oldEntry.name,
             time: newTime,
             kills: newKills,
             hero: heroClass || "GUNNER",
@@ -139,12 +151,11 @@ async function addScoreToLeaderboard(name, timeSurvived, kills, heroClass, mapTy
         };
 
         leaderboardData[existingIndex] = { ...updatedEntry, firebaseKey: oldEntry.firebaseKey };
-        localStorage.setItem('orc_killer_leaderboard', JSON.stringify(leaderboardData));
+        localStorage.setItem(LOCAL_STORAGE_LB_KEY, JSON.stringify(leaderboardData));
         renderLeaderboard();
 
-        if (LEADERBOARD_FIREBASE_URL && oldEntry.firebaseKey) {
+        if (hasFirebase && oldEntry.firebaseKey) {
             try {
-                // Ghi đè trực tiếp lên key cũ bằng PUT để không sinh thêm bản ghi trùng tên
                 await fetch(`${LEADERBOARD_FIREBASE_URL}/leaderboard/${oldEntry.firebaseKey}.json`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
@@ -152,15 +163,11 @@ async function addScoreToLeaderboard(name, timeSurvived, kills, heroClass, mapTy
                 });
                 await loadLeaderboard();
             } catch (err) {
-                console.error("Lỗi cập nhật BXH lên server:", err);
-            } finally {
-                isSavingScore = false;
+                console.error("Lỗi cập nhật Firebase:", err);
             }
-        } else {
-            isSavingScore = false;
         }
+        isSavingScore = false;
     } else {
-        // Tên hoàn toàn mới -> Tạo bản ghi mới
         const newEntry = {
             name: finalName,
             time: newTime,
@@ -171,10 +178,10 @@ async function addScoreToLeaderboard(name, timeSurvived, kills, heroClass, mapTy
         };
 
         leaderboardData.push(newEntry);
-        localStorage.setItem('orc_killer_leaderboard', JSON.stringify(leaderboardData));
+        localStorage.setItem(LOCAL_STORAGE_LB_KEY, JSON.stringify(leaderboardData));
         renderLeaderboard();
 
-        if (LEADERBOARD_FIREBASE_URL) {
+        if (hasFirebase) {
             try {
                 await fetch(`${LEADERBOARD_FIREBASE_URL}/leaderboard.json`, {
                     method: 'POST',
@@ -183,17 +190,14 @@ async function addScoreToLeaderboard(name, timeSurvived, kills, heroClass, mapTy
                 });
                 await loadLeaderboard();
             } catch (err) {
-                console.error("Lỗi lưu BXH lên server:", err);
-            } finally {
-                isSavingScore = false;
+                console.error("Lỗi lưu mới lên Firebase:", err);
             }
-        } else {
-            isSavingScore = false;
         }
+        isSavingScore = false;
     }
 }
 
-// Hiển thị dữ liệu lên bảng Top 10
+// Hiển thị danh sách Top 10 lên bảng
 function renderLeaderboard() {
     updateTop1KillerBadge();
 
@@ -209,7 +213,7 @@ function renderLeaderboard() {
     });
 
     if (filteredData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #64748b; padding: 16px;">Không tìm thấy kỷ lục phù hợp với bộ lọc</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #64748b; padding: 20px;">Chưa có dữ liệu kỷ lục nào. Hãy là người đầu tiên ghi danh!</td></tr>`;
         return;
     }
 
@@ -239,7 +243,7 @@ function renderLeaderboard() {
 
         tr.innerHTML = `
             <td class="rank-col ${rankClass}">${rankDisplay}</td>
-            <td style="font-weight: bold; color: #f8fafc; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeLbHtml(entry.name)}">
+            <td style="font-weight: bold; color: #f8fafc; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeLbHtml(entry.name)}">
                 ${escapeLbHtml(entry.name)}
             </td>
             <td style="text-align: center; white-space: nowrap;">${heroBadge}</td>
@@ -251,14 +255,17 @@ function renderLeaderboard() {
     });
 }
 
-// Khởi tạo các sự kiện nút bấm của Bảng Xếp Hạng
+// Khởi tạo các nút điều khiển Bảng Xếp Hạng
 function initLeaderboardSystem() {
+    clearLegacyLeaderboardCache();
+
     const sortByTimeBtn = document.getElementById('sortByTimeBtn');
     const sortByKillsBtn = document.getElementById('sortByKillsBtn');
     const filterMapSelect = document.getElementById('filterMapSelect');
     const filterHeroSelect = document.getElementById('filterHeroSelect');
     const openLeaderboardBtn = document.getElementById('openLeaderboardBtn');
     const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+    const refreshLeaderboardBtn = document.getElementById('refreshLeaderboardBtn');
     const leaderboardModal = document.getElementById('leaderboardModal');
 
     if (sortByTimeBtn && sortByKillsBtn) {
@@ -298,6 +305,12 @@ function initLeaderboardSystem() {
         };
     }
 
+    if (refreshLeaderboardBtn) {
+        refreshLeaderboardBtn.onclick = () => {
+            loadLeaderboard();
+        };
+    }
+
     if (closeLeaderboardBtn && leaderboardModal) {
         closeLeaderboardBtn.onclick = () => {
             closePanelAnimated(leaderboardModal);
@@ -315,7 +328,6 @@ function initLeaderboardSystem() {
     loadLeaderboard();
 }
 
-// Đảm bảo luôn chạy khởi tạo kể cả khi DOM đã load xong trước đó
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initLeaderboardSystem);
 } else {

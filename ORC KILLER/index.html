@@ -97,121 +97,31 @@
         .btn.reroll:hover { background: #2563eb; box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4); }
         .btn.reroll:disabled { background: #64748b; cursor: not-allowed; transform: none; box-shadow: none; opacity: 0.6; }
 
-        /* ================= BỐ CỤC GRID 4 NÚT MENU CHÍNH ================= */
+        /* ================= BỐ CỤC NÚT MENU CHÍNH (SAU KHI XÓA ĐÁNH GIÁ) ================= */
         .main-menu-btn-grid {
-            display: grid;
-            grid-template-columns: 124px 235px; /* Thu hẹp chiều rộng: Cột trái vuông 124px, cột phải 235px */
-            grid-template-rows: 56px 56px;   /* Giảm độ dày các nút: 56 + 56 + 12 (gap) = 124px (vẫn vuông chuẩn) */
-            gap: 12px; /* Khoảng cách giữa tất cả các nút bằng nhau 12px */
-            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
             margin-bottom: 20px;
+            width: 300px;
         }
         .main-menu-btn-grid .btn {
             width: 100% !important;
-            height: 100% !important;
             margin: 0 !important;
-            padding: 8px 12px !important;
             box-sizing: border-box;
         }
-        /* Nút START GAME (Ô vuông xanh lá bên trái) */
         .main-menu-btn-grid #startBtn {
-            grid-column: 1 / 2;
-            grid-row: 1 / 3;
-            flex-direction: column;
-            font-size: 17px;
-            line-height: 1.25;
-            gap: 6px;
+            height: 68px;
+            font-size: 22px;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.45);
         }
-        .main-menu-btn-grid #startBtn i {
-            font-size: 26px;
-        }
-        /* Nút ĐÁNH GIÁ (Ô vàng trên bên phải) */
-        .main-menu-btn-grid #openReviewBtn {
-            grid-column: 2 / 3;
-            grid-row: 1 / 2;
-            font-size: 15px;
-        }
-        /* Nút CÀI ĐẶT (Ô xanh dương dưới bên phải) */
         .main-menu-btn-grid #openSettingsBtn {
-            grid-column: 2 / 3;
-            grid-row: 2 / 3;
-            font-size: 15px;
-        }
-        /* Nút QUIT (Thanh ngang đỏ dưới cùng) */
-        .main-menu-btn-grid #quitBtn {
-            grid-column: 1 / 3;
-            grid-row: 3 / 4;
+            height: 50px;
             font-size: 16px;
         }
-
-        /* ================= REVIEW SYSTEM ================= */
-        .star-rating {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 15px;
-        }
-        .star-rating i {
-            font-size: 28px;
-            color: #475569; /* Màu sao chưa chọn */
-            transition: transform 0.1s, color 0.2s;
-        }
-        .star-rating i:hover {
-            transform: scale(1.2);
-        }
-        .star-rating i.active {
-            color: #facc15; /* Màu vàng sao đã chọn */
-            text-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
-        }
-        .review-textarea {
-            width: 100%;
-            height: 70px;
-            background: #0f172a;
-            border: 2px solid #475569;
-            border-radius: 8px;
-            color: #f1f5f9;
-            padding: 10px;
-            font-family: inherit;
-            resize: none;
-            outline: none;
-        }
-        .review-textarea:focus {
-            border-color: #3b82f6;
-        }
-        /* Hiển thị 4 cột cho các bài đánh giá */
-        .review-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            width: 100%;
-            max-height: 250px;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
-        .review-card {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 12px;
-            text-align: left;
-        }
-        .review-card-stars {
-            color: #facc15;
-            font-size: 12px;
-            margin-bottom: 5px;
-            letter-spacing: 1px;
-        }
-        .review-card-text {
-            color: #cbd5e1;
-            font-size: 12px;
-            line-height: 1.4;
-            word-break: break-word;
-        }
-        /* Custom scrollbar cho khung đánh giá */
-        .review-grid::-webkit-scrollbar { width: 6px; }
-        .review-grid::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
-        .review-grid::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-        .review-grid::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
         /* ================= MÀN HÌNH HƯỚNG DẪN CHƠI ================= */
         .how-to-play-modal {
@@ -869,34 +779,6 @@
             line-height: 1.4;
         }
 
-        /* ================= NÚT SỬA / XÓA ĐÁNH GIÁ ================= */
-        .review-card.my-review {
-            border: 2px solid #38bdf8;
-            background: #172554;
-            position: relative;
-        }
-        .review-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 8px;
-            padding-top: 6px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .btn-rev-edit, .btn-rev-del {
-            flex: 1;
-            border: none;
-            border-radius: 4px;
-            padding: 4px 6px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-            color: white;
-            transition: opacity 0.2s;
-        }
-        .btn-rev-edit { background: #3b82f6; }
-        .btn-rev-del { background: #ef4444; }
-        .btn-rev-edit:hover, .btn-rev-del:hover { opacity: 0.85; }
-
         /* ================= SETTINGS SYSTEM ================= */
         .settings-tabs {
             display: flex;
@@ -1396,14 +1278,8 @@
         </div>
 
         <div class="main-menu-btn-grid">
-            <button class="btn" id="startBtn"><i class="fa-solid fa-play"></i><span>START<br>GAME</span></button>
+            <button class="btn" id="startBtn"><i class="fa-solid fa-play"></i> START GAME</button>
 
-            <!-- Nút Đánh Giá (Ô vàng trên bên phải) -->
-            <button class="btn" id="openReviewBtn" style="background: #eab308; color: #1e293b; white-space: nowrap;">
-                <i class="fa-solid fa-star"></i> ĐÁNH GIÁ: <span id="avgStarDisplay">0.0</span> / 10
-            </button>
-
-            <!-- Nút Cài Đặt (Ô xanh dương dưới bên phải) -->
             <button class="btn secondary" id="openSettingsBtn" style="background: #0284c7;">
                 <i class="fa-solid fa-gear"></i> CÀI ĐẶT <span id="settingsMenuWarning" class="warning-triangle hidden" title="Có nút điều khiển chưa được gán!"><i class="fa-solid fa-triangle-exclamation"></i></span>
             </button>
@@ -1478,62 +1354,6 @@
             </div>
         </div>
 
-        <!-- MÀN HÌNH TRANG ĐÁNH GIÁ -->
-        <div id="reviewMenu" class="how-to-play-modal hidden">
-            <div class="htp-container" style="width: 800px; max-width: 95vw; display: flex; flex-direction: column; align-items: center;">
-                <h3 class="htp-title" style="margin-bottom: 10px;"><i class="fa-solid fa-ranking-star"></i> ĐÁNH GIÁ GAME</h3>
-                
-                <!-- Thông báo khi máy đã đánh giá -->
-                <div id="alreadyReviewedNotice" class="hidden" style="width: 100%; background: rgba(56, 189, 248, 0.15); border: 2px solid #38bdf8; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: center; color: #e2e8f0;">
-                    <i class="fa-solid fa-circle-check" style="color: #22c55e; font-size: 22px; margin-bottom: 6px;"></i>
-                    <div style="font-weight: bold; font-size: 15px; color: #38bdf8;">BẠN ĐÃ ĐÁNH GIÁ TRÒ CHƠI NÀY!</div>
-                    <div style="font-size: 13px; color: #cbd5e1; margin-top: 4px;">Mỗi thiết bị chỉ được gửi 1 đánh giá. Bạn có thể bấm <b>Sửa</b> hoặc <b>Xóa</b> ở thẻ đánh giá của bạn bên dưới.</div>
-                </div>
-
-                <!-- Form Đánh Giá -->
-                <div id="reviewFormBox" class="review-form-container" style="width: 100%; background: #1e293b; padding: 15px; border-radius: 12px; border: 2px solid #3b82f6; margin-bottom: 20px; text-align: center;">
-                    <div id="reviewFormTitle" style="color: #cbd5e1; font-size: 14px; margin-bottom: 10px; font-weight: bold;">Gameplay: Hãy cho điểm (1 đến 10 sao)</div>
-                    
-                    <!-- 10 Ngôi sao -->
-                    <div id="starRatingContainer" class="star-rating">
-                        <i class="fa-solid fa-star" data-val="1"></i>
-                        <i class="fa-solid fa-star" data-val="2"></i>
-                        <i class="fa-solid fa-star" data-val="3"></i>
-                        <i class="fa-solid fa-star" data-val="4"></i>
-                        <i class="fa-solid fa-star" data-val="5"></i>
-                        <i class="fa-solid fa-star" data-val="6"></i>
-                        <i class="fa-solid fa-star" data-val="7"></i>
-                        <i class="fa-solid fa-star" data-val="8"></i>
-                        <i class="fa-solid fa-star" data-val="9"></i>
-                        <i class="fa-solid fa-star" data-val="10"></i>
-                    </div>
-
-                    <!-- Ô Nhập Tên & Checkbox Ẩn Danh -->
-                    <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-start; margin-bottom: 10px; flex-wrap: wrap;">
-                        <input type="text" id="reviewAuthorInput" placeholder="Nhập tên của bạn..." class="name-input" style="margin: 0; width: 280px; padding: 8px 12px; font-size: 14px; text-align: left;" maxlength="25">
-                        <label style="display: flex; align-items: center; gap: 6px; color: #cbd5e1; font-size: 13px; cursor: pointer; user-select: none;">
-                            <input type="checkbox" id="reviewAnonCheckbox" style="width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer;">
-                            <span>Ẩn danh (Tự tạo tên hài hước)</span>
-                        </label>
-                    </div>
-
-                    <!-- Ô Nhập Text -->
-                    <textarea id="reviewTextInput" placeholder="Mô tả đánh giá (Không bắt buộc)..." class="review-textarea" maxlength="180"></textarea>
-                    
-                    <button id="submitReviewBtn" class="btn" style="width: 200px; margin: 10px auto 0 auto; font-size: 16px; padding: 10px;">GỬI ĐÁNH GIÁ</button>
-                    <button id="cancelEditReviewBtn" class="btn secondary hidden" style="width: 120px; margin: 0; font-size: 16px; padding: 10px;">HỦY</button>
-                </div>
-
-                <!-- Danh sách Đánh giá (4 cột) -->
-                <div style="width: 100%; color: #38bdf8; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 5px;">CÁC ĐÁNH GIÁ TRƯỚC ĐÓ:</div>
-                <div id="reviewGridContainer" class="review-grid">
-                    <!-- JS sẽ render các bài đánh giá vào đây -->
-                </div>
-
-                <button id="closeReviewBtn" class="htp-close-btn" title="Đóng trang đánh giá">X</button>
-            </div>
-        </div>
-
         <div class="btn-collection-square" id="collectionOrcBtn" title="Mở bộ sưu tập Orc">
             <div class="icon-wrapper">
                 <i class="fa-solid fa-book-open icon-book"></i>
@@ -1553,11 +1373,16 @@
 
         <!-- MÀN HÌNH RIÊNG CHO BẢNG XẾP HẠNG -->
         <div id="leaderboardModal" class="how-to-play-modal hidden">
-            <div class="htp-container" style="width: 720px; max-width: 95vw;">
+            <div class="htp-container" style="width: 740px; max-width: 95vw;">
                 <button id="closeLeaderboardBtn" class="htp-close-btn" title="Đóng bảng xếp hạng">X</button>
-                <h3 class="htp-title" style="margin-bottom: 15px;">
-                    <i class="fa-solid fa-trophy" style="color: #facc15;"></i> BẢNG XẾP HẠNG TOP 10
-                </h3>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding-right: 45px;">
+                    <h3 class="htp-title" style="margin: 0;">
+                        <i class="fa-solid fa-trophy" style="color: #facc15;"></i> BẢNG XẾP HẠNG TOP 10
+                    </h3>
+                    <button id="refreshLeaderboardBtn" class="btn-file-action" style="padding: 6px 12px; font-size: 12px;" title="Tải lại dữ liệu từ Firebase">
+                        <i class="fa-solid fa-rotate"></i> Làm mới
+                    </button>
+                </div>
 
                 <div class="sort-btn-group" style="margin-bottom: 10px;">
                     <button class="btn-sort active" id="sortByTimeBtn" style="padding: 8px 0; font-size: 13px;">
@@ -1713,7 +1538,6 @@
 </div>
 
 <script src="leaderboard.js"></script>
-<script src="review.js"></script>
 <script src="Setting/setting.js"></script>
 
 <script>
