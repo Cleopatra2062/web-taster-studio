@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASTERSTUDIO 27 — 3D Game Forge Room</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-void: #09060e;
+            --bg-surface: rgba(18, 12, 28, 0.95);
+            --accent: #9333ea;
+            --accent-bright: #c084fc;
+            --steel: #64748b;
+            --text-main: #f8fafc;
+            --text-sub: #cbd5e1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-void);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            user-select: none;
+        }
+
+        canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+
+        /* Tâm ngắm giữa màn hình */
+        #crosshair {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: 8px; height: 8px;
+            background: rgba(192, 132, 252, 0.9);
+            border: 1.5px solid #09060e;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        #crosshair.active {
+            transform: translate(-50%, -50%) scale(1.9);
+            background: #22c55e;
+            box-shadow: 0 0 12px #22c55e;
+        }
+
+        /* Gợi ý tương tác khi chỉa tâm ngắm trúng vật thể */
+        #prompt-box {
+            position: fixed;
+            top: 55%; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(14, 10, 22, 0.94);
+            border: 1px solid var(--accent-bright);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: var(--accent-bright);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+            z-index: 15;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .key-cap {
+            background: var(--accent);
+            color: #ffffff;
+            padding: 2px 9px;
+            border-radius: 5px;
+            font-weight: 800;
+        }
+
+        /* Gợi ý khóa chuột nhỏ gọn khi chưa click màn hình */
+        #lock-hint {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 14, 32, 0.92);
+            border: 1px solid var(--accent-bright);
+            color: var(--accent-bright);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            z-index: 20;
+            pointer-events: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+        }
+
+        /* HUD góc trên bên trái */
+        #hud-status {
+            position: fixed;
+            top: 18px; left: 18px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 10px;
+            z-index: 12;
+            min-width: 280px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+        .hud-brand {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            color: var(--accent-bright);
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+        .hud-item {
+            font-size: 0.84rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+        .hud-item strong { color: #fff; }
+        #return-hint {
+            display: none;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(192, 132, 252, 0.35);
+            font-size: 0.82rem;
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        /* Hướng dẫn phím góc dưới */
+        #hud-controls {
+            position: fixed;
+            bottom: 16px; left: 18px;
+            background: rgba(14, 10, 22, 0.88);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            z-index: 12;
+        }
+
+        /* MODAL CHUNG */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 5, 14, 0.86);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        /* MODAL BỘ LỌC TRÊN KỆ */
+        .filter-modal {
+            width: 100%;
+            max-width: 480px;
+            background: #140e20;
+            border: 2px solid var(--accent);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+            user-select: text;
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(192, 132, 252, 0.25);
+        }
+        .modal-top h2 {
+            font-family: 'Chakra Petch', sans-serif;
+            color: var(--accent-bright);
+            font-size: 1.25rem;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-bright);
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            background: #0b0712;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent-bright);
+            box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.25);
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-confirm {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+            color: #ffffff;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .btn-reset {
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--steel);
+            background: #1f1630;
+            color: var(--text-main);
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* MÀN HÌNH CHƠI GAME FULLSCREEN KHI NHÌN VÀO MÀN HÌNH PC */
+        .pc-monitor-overlay {
+            width: 95vw;
+            max-width: 1200px;
+            height: 88vh;
+            background: #09060e;
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.92);
+        }
+        .pc-bar {
+            background: #140e20;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(192, 132, 252, 0.3);
+        }
+        .pc-bar span {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            color: var(--accent-bright);
+        }
+        .btn-close {
+            background: #1f1630;
+            color: var(--text-main);
+            border: 1px solid var(--steel);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .pc-iframe {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GỢI Ý CLICK KHÓA CHUỘT -->
+    <div id="lock-hint"><i class="fa-solid fa-computer-mouse"></i> Click vào màn hình để xoay góc nhìn</div>
+
+    <!-- HUD GÓC TRÊN -->
+    <div id="hud-status">
+        <div class="hud-brand"><i class="fa-solid fa-shield-halved"></i> TASTERSTUDIO 27</div>
+        <div class="hud-item">Trên tay: <strong id="hand-label">Trống (Chưa cầm thẻ)</strong></div>
+        <div class="hud-item">Ổ đĩa PC: <strong id="pc-disc-label">Trống</strong></div>
+        <div class="hud-item">Lọc kệ đĩa: <strong id="filter-label">Tất cả (5 game)</strong></div>
+        <div id="return-hint"><i class="fa-solid fa-rotate-left"></i> Bấm [Q] để cất thẻ game lại kệ</div>
+    </div>
+
+    <!-- HƯỚNG DẪN PHÍM -->
+    <div id="hud-controls">
+        <strong>W A S D</strong>: Di chuyển &nbsp;|&nbsp; <strong>E</strong>: Mở cửa / Lấy thẻ / Đút đĩa &nbsp;|&nbsp; <strong>Q</strong>: Bỏ thẻ lại kệ
+    </div>
+
+    <!-- TÂM NGẮM & GỢI Ý PHÍM E -->
+    <div id="crosshair"></div>
+    <div id="prompt-box"><span class="key-cap">E</span> <span id="prompt-text">Tương tác</span></div>
+
+    <!-- MODAL MÀN HÌNH LỌC GAME GẮN TRÊN KỆ -->
+    <div id="filter-modal" class="modal-overlay">
+        <div class="filter-modal">
+            <div class="modal-top">
+                <h2><i class="fa-solid fa-filter"></i> BỘ LỌC KỆ ĐĨA GAME</h2>
+                <button class="btn-close" onclick="closeAllModals()">Đóng</button>
+            </div>
+            <div class="form-group">
+                <label for="search-input">Nhập tên trò chơi muốn tìm:</label>
+                <input type="text" id="search-input" placeholder="Ví dụ: Iron Tread, Orc, Knight...">
+            </div>
+            <div class="form-group">
+                <label for="genre-select">Chọn thể loại:</label>
+                <select id="genre-select">
+                    <option value="ALL">Tất cả thể loại</option>
+                    <option value="Action">Hành Động / Xe Tăng</option>
+                    <option value="Survival">Sinh Tồn</option>
+                    <option value="RPG">Nhập Vai (RPG)</option>
+                    <option value="Strategy">Chiến Thuật</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button class="btn-reset" onclick="resetShelfFilter()">Đặt Lại</button>
+                <button class="btn-confirm" onclick="applyShelfFilter()"><i class="fa-solid fa-check"></i> Xác Nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MÀN HÌNH MÁY TÍNH CHƠI GAME -->
+    <div id="pc-modal" class="modal-overlay">
+        <div class="pc-monitor-overlay">
+            <div class="pc-bar">
+                <span id="pc-running-title"><i class="fa-solid fa-display"></i> ĐANG CHẠY: IRON TREAD: OVERDRIVE</span>
+                <div style="display:flex; gap:8px;">
+                    <a id="pc-newtab" href="Tank/index.html" target="_blank" class="btn-close" style="text-decoration:none; background:#9333ea; color:#ffffff; border:none;">Mở Tab Riêng</a>
+                    <button class="btn-close" onclick="closeAllModals()">Rời Máy Tính (ESC)</button>
+                </div>
+            </div>
+            <iframe id="game-frame" class="pc-iframe" src="" allow="gamepad; fullscreen; autoplay"></iframe>
+        </div>
+    </div>
+
+    <!-- THREE.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        /* =====================================================================
+           1. DANH SÁCH GAME TỪ TASTERSTUDIO 27
+        ===================================================================== */
+        const GAMES = [
+            {
+                id: 'iron-tread',
+                title: 'IRON TREAD: OVERDRIVE',
+                genre: 'Action',
+                genreLabel: 'Hành Động / Xe Tăng',
+                playable: true,
+                path: 'Tank/index.html',
+                colorHex: 0xa855f7,
+                accentHex: '#c084fc'
+            },
+            {
+                id: 'orc-killer',
+                title: 'ORC KILLER SURVIVAL',
+                genre: 'Survival',
+                genreLabel: 'Sinh Tồn',
+                playable: true,
+                path: 'Orc_Killer.html',
+                colorHex: 0x38bdf8,
+                accentHex: '#7dd3fc'
+            },
+            {
+                id: 'knight-taster',
+                title: 'KNIGHT OF TASTER',
+                genre: 'RPG',
+                genreLabel: 'Nhập Vai (RPG)',
+                playable: false,
+                path: '',
+                colorHex: 0x94a3b8,
+                accentHex: '#cbd5e1'
+            },
+            {
+                id: 'pixel-kingdom',
+                title: 'PIXEL KINGDOM STRATEGY',
+                genre: 'Strategy',
+                genreLabel: 'Chiến Thuật',
+                playable: false,
+                path: '',
+                colorHex: 0x22c55e,
+                accentHex: '#86efac'
+            },
+            {
+                id: 'zombie-kivy',
+                title: 'BLACK HOLE ZOMBIE',
+                genre: 'Survival',
+                genreLabel: 'Sinh Tồn',
+                playable: false,
+                path: '',
+                colorHex: 0xf43f5e,
+                accentHex: '#fda4af'
+            }
+        ];
+
+        let heldGame = null;      // Thẻ/đĩa game đang cầm trên tay
+        let insertedGame = null;  // Đĩa game đã đút vào thùng PC
+        let isModalOpen = false;
+        let isDoorOpen = false;   // Trạng thái cửa phòng (false = đóng, true = mở)
+
+        let filterKeyword = '';
+        let filterGenre = 'ALL';
+
+        const shelfCaseMeshes = {};
+        const interactableMeshes = [];
+
+        /* =====================================================================
+           2. KHỞI TẠO CẢNH 3D CĂN PHÒNG & HÀNH LANG BÊN NGOÀI
+        ===================================================================== */
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x09060e);
+        scene.fog = new THREE.Fog(0x09060e, 8, 25);
+
+        const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 50);
+        // Bắt đầu đứng bên ngoài cửa phòng (z = 7.4), hướng mặt về phía cửa (yaw = 0 nhìn theo -Z)
+        camera.position.set(0, 1.72, 7.4);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        // Ánh sáng
+        const ambientLight = new THREE.AmbientLight(0xe9d5ff, 0.72);
+        scene.add(ambientLight);
+
+        const ceilingLight = new THREE.PointLight(0xffffff, 1.1, 18);
+        ceilingLight.position.set(0, 3.7, 0);
+        ceilingLight.castShadow = true;
+        scene.add(ceilingLight);
+
+        const hallwayLight = new THREE.PointLight(0xc084fc, 1.0, 12);
+        hallwayLight.position.set(0, 3.2, 7.2);
+        scene.add(hallwayLight);
+
+        const deskLamp = new THREE.PointLight(0xa855f7, 0.9, 7);
+        deskLamp.position.set(1.0, 2.2, -3.1);
+        scene.add(deskLamp);
+
+        const shelfLight = new THREE.PointLight(0xc084fc, 0.85, 5);
+        shelfLight.position.set(-2.35, 2.0, -3.6);
+        scene.add(shelfLight);
+
+        // Kích thước phòng vuông 10m x 10m, cao 4m
+        const ROOM_SIZE = 10;
+        const HALF = ROOM_SIZE / 2;
+        const WALL_H = 4;
+
+        /* --- SÀN NHÀ DẠNG BÀN CỜ MÀU ĐEN - TÍM (BAO GỒM CẢ SẢNH NGOÀI CỬA) --- */
+        function createCheckerboardFloorTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            const squares = 8;
+            const size = canvas.width / squares;
+
+            for (let r = 0; r < squares; r++) {
+                for (let c = 0; c < squares; c++) {
+                    const isEven = (r + c) % 2 === 0;
+                    ctx.fillStyle = isEven ? '#0b0810' : '#4c1d95';
+                    ctx.fillRect(c * size, r * size, size, size);
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 4.5);
+            return tex;
+        }
+
+        const floor = new THREE.Mesh(
+            new THREE.PlaneGeometry(ROOM_SIZE, ROOM_SIZE + 5),
+            new THREE.MeshStandardMaterial({
+                map: createCheckerboardFloorTexture(),
+                roughness: 0.65,
+                metalness: 0.15
+            })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.z = 2.0;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Trần nhà mở rộng ra tới sảnh ngoài cửa
+        const ceiling = new THREE.Mesh(
+            new THREE.PlaneGeometry(ROOM_SIZE, ROOM_SIZE + 5),
+            new THREE.MeshStandardMaterial({ color: 0x0b0712 })
+        );
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.set(0, WALL_H, 2.0);
+        scene.add(ceiling);
+
+        /* --- 4 BỨC TƯỜNG MÀU ĐEN SỌC TÍM --- */
+        function createBlackPurpleStripedWallTexture(repeatX = 4) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#09070d';
+            ctx.fillRect(0, 0, 512, 512);
+
+            const stripeStep = 64;
+            for (let x = 0; x < 512; x += stripeStep) {
+                ctx.fillStyle = '#3b0764';
+                ctx.fillRect(x, 0, 14, 512);
+
+                ctx.fillStyle = '#7e22ce';
+                ctx.fillRect(x + 4, 0, 4, 512);
+            }
+
+            ctx.fillStyle = '#581c87';
+            ctx.fillRect(0, 0, 512, 16);
+            ctx.fillRect(0, 496, 512, 16);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.repeat.set(repeatX, 1);
+            return tex;
+        }
+
+        const wallMat = new THREE.MeshStandardMaterial({
+            map: createBlackPurpleStripedWallTexture(4),
+            roughness: 0.75
+        });
+
+        function createWall(w, h, x, y, z, rotY) {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.25), wallMat);
+            mesh.position.set(x, y, z);
+            mesh.rotation.y = rotY;
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+            return mesh;
+        }
+
+        // Tường trước, tường trái & tường phải phòng
+        createWall(ROOM_SIZE, WALL_H, 0, WALL_H / 2, -HALF, 0);
+        createWall(ROOM_SIZE, WALL_H, -HALF, WALL_H / 2, 0, Math.PI / 2);
+        createWall(ROOM_SIZE, WALL_H, HALF, WALL_H / 2, 0, -Math.PI / 2);
+
+        // Tường sau (z = HALF) khoét lỗ cửa rộng 1.4m (từ x = -0.7 đến x = 0.7, cao 2.45m)
+        const sideWallW = (ROOM_SIZE - 1.4) / 2; // 4.3m mỗi bên
+        const leftBackWall = new THREE.Mesh(
+            new THREE.BoxGeometry(sideWallW, WALL_H, 0.25),
+            new THREE.MeshStandardMaterial({ map: createBlackPurpleStripedWallTexture(1.7), roughness: 0.75 })
+        );
+        leftBackWall.position.set(-(0.7 + sideWallW / 2), WALL_H / 2, HALF);
+        scene.add(leftBackWall);
+
+        const rightBackWall = new THREE.Mesh(
+            new THREE.BoxGeometry(sideWallW, WALL_H, 0.25),
+            new THREE.MeshStandardMaterial({ map: createBlackPurpleStripedWallTexture(1.7), roughness: 0.75 })
+        );
+        rightBackWall.position.set(0.7 + sideWallW / 2, WALL_H / 2, HALF);
+        scene.add(rightBackWall);
+
+        const lintelWall = new THREE.Mesh(
+            new THREE.BoxGeometry(1.4, WALL_H - 2.45, 0.25),
+            new THREE.MeshStandardMaterial({ color: 0x0d0914, roughness: 0.75 })
+        );
+        lintelWall.position.set(0, 2.45 + (WALL_H - 2.45) / 2, HALF);
+        scene.add(lintelWall);
+
+        // Tường bao quanh khu vực hành lang bên ngoài cửa (z từ 5.0 đến 9.2)
+        const hallSideMat = new THREE.MeshStandardMaterial({ map: createBlackPurpleStripedWallTexture(1.8), roughness: 0.75 });
+        const hallLeft = new THREE.Mesh(new THREE.BoxGeometry(4.2, WALL_H, 0.25), hallSideMat);
+        hallLeft.position.set(-2.6, WALL_H / 2, 7.1);
+        hallLeft.rotation.y = Math.PI / 2;
+        scene.add(hallLeft);
+
+        const hallRight = new THREE.Mesh(new THREE.BoxGeometry(4.2, WALL_H, 0.25), hallSideMat);
+        hallRight.position.set(2.6, WALL_H / 2, 7.1);
+        hallRight.rotation.y = -Math.PI / 2;
+        scene.add(hallRight);
+
+        const hallBack = new THREE.Mesh(new THREE.BoxGeometry(5.4, WALL_H, 0.25), hallSideMat);
+        hallBack.position.set(0, WALL_H / 2, 9.2);
+        scene.add(hallBack);
+
+        /* =====================================================================
+           3. CỬA RA VÀO CÓ BẢN LỀ XOAY MỞ KHI BẤM [E]
+        ===================================================================== */
+        let doorPivot = null;
+
+        function createRoomDoor() {
+            const doorFrameGroup = new THREE.Group();
+            doorFrameGroup.position.set(0, 0, HALF);
+            scene.add(doorFrameGroup);
+
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e1b24, roughness: 0.5, metalness: 0.4 });
+            const doorLeafMat = new THREE.MeshStandardMaterial({ color: 0x0d0a12, roughness: 0.45, metalness: 0.25 });
+            const purpleTrimMat = new THREE.MeshBasicMaterial({ color: 0x9333ea });
+
+            // Khung bao cửa
+            const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.45, 0.28), frameMat);
+            leftJamb.position.set(-0.7, 1.225, 0);
+            doorFrameGroup.add(leftJamb);
+
+            const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.45, 0.28), frameMat);
+            rightJamb.position.set(0.7, 1.225, 0);
+            doorFrameGroup.add(rightJamb);
+
+            const topHeader = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.28), frameMat);
+            topHeader.position.set(0, 2.45, 0);
+            doorFrameGroup.add(topHeader);
+
+            // Trục bản lề đặt ở mép trái cánh cửa (x = -0.65) để cánh cửa mở vào trong phòng
+            doorPivot = new THREE.Group();
+            doorPivot.position.set(-0.65, 0, 0);
+            doorFrameGroup.add(doorPivot);
+
+            // Cánh cửa (tâm lệch +0.65 so với trục bản lề)
+            const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.38, 0.08), doorLeafMat);
+            doorLeaf.position.set(0.65, 1.19, 0);
+            doorLeaf.userData.interactType = 'ROOM_DOOR';
+            doorPivot.add(doorLeaf);
+            interactableMeshes.push(doorLeaf);
+
+            // Viền LED tím trang trí 2 mặt cánh cửa
+            const neonLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.1, 0.09), purpleTrimMat);
+            neonLeft.position.set(0.13, 1.19, 0);
+            neonLeft.userData.interactType = 'ROOM_DOOR';
+            doorPivot.add(neonLeft);
+            interactableMeshes.push(neonLeft);
+
+            const neonRight = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.1, 0.09), purpleTrimMat);
+            neonRight.position.set(1.17, 1.19, 0);
+            neonRight.userData.interactType = 'ROOM_DOOR';
+            doorPivot.add(neonRight);
+            interactableMeshes.push(neonRight);
+
+            // Tay nắm cửa 2 mặt (trong & ngoài)
+            const leverMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, metalness: 0.8, roughness: 0.2 });
+            const handleBase = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.12), frameMat);
+            handleBase.position.set(1.15, 1.1, 0);
+            doorPivot.add(handleBase);
+
+            const leverOut = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.04), leverMat);
+            leverOut.position.set(1.09, 1.12, 0.08);
+            doorPivot.add(leverOut);
+
+            const leverIn = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.04), leverMat);
+            leverIn.position.set(1.09, 1.12, -0.08);
+            doorPivot.add(leverIn);
+
+            // Bảng chữ phía trên cửa (mặt ngoài hành lang & mặt trong phòng)
+            const signCanvas = document.createElement('canvas');
+            signCanvas.width = 400;
+            signCanvas.height = 90;
+            const sCtx = signCanvas.getContext('2d');
+            sCtx.fillStyle = '#140e20';
+            sCtx.fillRect(0, 0, 400, 90);
+            sCtx.strokeStyle = '#a855f7';
+            sCtx.lineWidth = 6;
+            sCtx.strokeRect(4, 4, 392, 82);
+            sCtx.fillStyle = '#c084fc';
+            sCtx.font = 'bold 28px Chakra Petch, sans-serif';
+            sCtx.textAlign = 'center';
+            sCtx.fillText('TASTERSTUDIO 27 — FORGE', 200, 54);
+
+            const signTex = new THREE.CanvasTexture(signCanvas);
+            const signOut = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.26), new THREE.MeshBasicMaterial({ map: signTex }));
+            signOut.position.set(0, 2.72, 0.15);
+            doorFrameGroup.add(signOut);
+
+            const signIn = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.26), new THREE.MeshBasicMaterial({ map: signTex }));
+            signIn.position.set(0, 2.72, -0.15);
+            signIn.rotation.y = Math.PI;
+            doorFrameGroup.add(signIn);
+        }
+        createRoomDoor();
+
+        /* =====================================================================
+           4. TƯỜNG BÊN TRÁI: BẢNG GIỚI THIỆU STUDIO & AVATAR NẰM BÊN TRÁI BẢNG
+        ===================================================================== */
+        function createStudioWallBoard() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1400;
+            canvas.height = 800;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#110c1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#9333ea';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+            ctx.fillStyle = '#c084fc';
+            ctx.font = 'bold 58px Chakra Petch, sans-serif';
+            ctx.fillText('TASTERSTUDIO 27 — INDIE GAME FORGE', 70, 115);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 28px Inter, sans-serif';
+            ctx.fillText('SOLO GAME DEVELOPER  •  VIỆT NAM', 70, 162);
+
+            ctx.fillStyle = '#9333ea';
+            ctx.fillRect(70, 190, 1260, 4);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 34px Chakra Petch, sans-serif';
+            ctx.fillText('VỀ NHÀ CHẾ TÁC & STUDIO', 70, 255);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '26px Inter, sans-serif';
+            const lines = [
+                '• Chuyên ngành Phát triển Game: Thiết kế GDD, lập trình gameplay & UI/UX.',
+                '• Công nghệ cốt lõi: Unity 2D/3D (C#), HTML5 Canvas ES6+, Gamepad API, Firebase.',
+                '• Triết lý: Tập trung vào cảm giác điều khiển độc bản (2 bánh xích, rung tay cầm PS4)',
+                '  và tối ưu trải nghiệm chơi tức thì trên trình duyệt.'
+            ];
+            lines.forEach((line, i) => ctx.fillText(line, 70, 310 + i * 44));
+
+            const boxes = [
+                { title: '01. CƠ CHẾ ĐỘC BẢN', desc: 'Lái xe tăng vi sai,\nkỹ năng Q/E/R,\nphản hồi Haptics.' },
+                { title: '02. KHO DỰ ÁN', desc: 'Iron Tread: Overdrive,\nOrc Killer Survival,\nKnight of Taster.' },
+                { title: '03. KẾT NỐI STUDIO', desc: 'GitHub: Cleopatra2062\nTP. Hồ Chí Minh\nkhanhbinhphamho370@gmail.com' }
+            ];
+
+            boxes.forEach((b, idx) => {
+                const bx = 70 + idx * 430;
+                const by = 520;
+                ctx.fillStyle = '#1b132b';
+                ctx.fillRect(bx, by, 400, 210);
+                ctx.strokeStyle = '#7e22ce';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(bx, by, 400, 210);
+
+                ctx.fillStyle = '#c084fc';
+                ctx.font = 'bold 26px Chakra Petch, sans-serif';
+                ctx.fillText(b.title, bx + 22, by + 48);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '22px Inter, sans-serif';
+                b.desc.split('\n').forEach((row, rIdx) => {
+                    ctx.fillText(row, bx + 22, by + 95 + rIdx * 34);
+                });
+            });
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const board = new THREE.Mesh(
+                new THREE.PlaneGeometry(5.2, 2.95),
+                new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })
+            );
+            board.position.set(-HALF + 0.14, 2.05, -0.85);
+            board.rotation.y = Math.PI / 2;
+            scene.add(board);
+
+            // Avatar của Studio (LogoCompany_Pixel.jpg) nằm bên trái bảng
+            const avatarGroup = new THREE.Group();
+            avatarGroup.position.set(-HALF + 0.14, 2.15, 2.85);
+            avatarGroup.rotation.y = Math.PI / 2;
+            scene.add(avatarGroup);
+
+            const avatarBorder = new THREE.Mesh(
+                new THREE.BoxGeometry(1.72, 1.72, 0.04),
+                new THREE.MeshStandardMaterial({ color: 0x7e22ce, metalness: 0.4, roughness: 0.3 })
+            );
+            avatarBorder.position.z = -0.02;
+            avatarGroup.add(avatarBorder);
+
+            new THREE.TextureLoader().load('LogoCompany_Pixel.jpg', (logoTex) => {
+                logoTex.magFilter = THREE.NearestFilter;
+                const logoFrame = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.56, 1.56),
+                    new THREE.MeshBasicMaterial({ map: logoTex })
+                );
+                logoFrame.position.z = 0.01;
+                avatarGroup.add(logoFrame);
+            });
+        }
+        createStudioWallBoard();
+
+        /* =====================================================================
+           5. KỆ ĐỂ GAME (ĐÃ SỬA LỖI Z-FIGHTING MÀU TÍM & ĐEN CHỒNG NHAU)
+              + BẢNG BỘ LỌC GẮN TRỰC TIẾP LÊN KỆ
+        ===================================================================== */
+        const SHELF_CENTER_X = -2.55;
+        const SHELF_Z = -4.25;
+        const SHELF_W = 1.95;
+        const SHELF_D = 0.56;
+
+        const shelfGroup = new THREE.Group();
+        shelfGroup.position.set(SHELF_CENTER_X, 0, SHELF_Z);
+        scene.add(shelfGroup);
+
+        const shelfBodyMat = new THREE.MeshStandardMaterial({ color: 0x120d1a, roughness: 0.5, metalness: 0.3 });
+        const shelfAccentMat = new THREE.MeshStandardMaterial({ color: 0x6b21a8, roughness: 0.4 });
+
+        // Hai vách đứng màu đen (sâu 0.56m)
+        [-SHELF_W / 2, SHELF_W / 2].forEach(sx => {
+            const side = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, SHELF_D), shelfBodyMat);
+            side.position.set(sx, 1.125, 0);
+            side.castShadow = true;
+            shelfGroup.add(side);
+        });
+
+        // Tấm hậu lưng kệ nằm lùi hẳn ra phía sau vách đứng để không giao cắt với các tầng ngang
+        const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(SHELF_W + 0.08, 2.25, 0.04), shelfBodyMat);
+        shelfBack.position.set(0, 1.125, -SHELF_D / 2 - 0.02);
+        shelfGroup.add(shelfBack);
+
+        // 3 tầng ngang lọt lòng giữa 2 vách đứng (rộng SHELF_W - 0.08, sâu SHELF_D - 0.02)
+        // Không chồng lấn bề mặt với 2 vách đứng đen và tấm hậu lưng
+        [0.18, 1.15, 2.22].forEach((sy, idx) => {
+            const isMiddlePurple = idx === 1;
+            const board = new THREE.Mesh(
+                new THREE.BoxGeometry(SHELF_W - 0.082, 0.06, isMiddlePurple ? SHELF_D - 0.02 : SHELF_D),
+                isMiddlePurple ? shelfAccentMat : shelfBodyMat
+            );
+            board.position.set(0, sy, 0);
+            board.castShadow = true;
+            board.receiveShadow = true;
+            shelfGroup.add(board);
+        });
+
+        /* --- BẢNG BỘ LỌC NẰM TRÊN KỆ (GẮN Ở THÀNH BÊN PHẢI CỦA KỆ) --- */
+        const filterPanelGroup = new THREE.Group();
+        // Gắn vào cạnh phải của kệ (x = SHELF_W / 2 + 0.28), nhô ra mặt trước kệ (z = 0.14)
+        filterPanelGroup.position.set(SHELF_W / 2 + 0.28, 1.48, 0.14);
+        filterPanelGroup.rotation.y = -0.15;
+        shelfGroup.add(filterPanelGroup);
+
+        // Tay đỡ kim loại nối bảng bộ lọc trực tiếp vào vách phải của kệ đĩa
+        const bracketArm = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 0.08, 0.04),
+            new THREE.MeshStandardMaterial({ color: 0x3b0764, metalness: 0.6, roughness: 0.3 })
+        );
+        bracketArm.position.set(-0.22, 0, -0.02);
+        filterPanelGroup.add(bracketArm);
+
+        const panelFrame = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.56, 0.05),
+            new THREE.MeshStandardMaterial({ color: 0x0d0a12, metalness: 0.6, roughness: 0.3 })
+        );
+        panelFrame.userData.interactType = 'FILTER_SCREEN';
+        filterPanelGroup.add(panelFrame);
+        interactableMeshes.push(panelFrame);
+
+        const filterCanvas = document.createElement('canvas');
+        filterCanvas.width = 320;
+        filterCanvas.height = 400;
+        const fCtx = filterCanvas.getContext('2d');
+        const filterTex = new THREE.CanvasTexture(filterCanvas);
+
+        const filterScreenMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.40, 0.50),
+            new THREE.MeshBasicMaterial({ map: filterTex })
+        );
+        filterScreenMesh.position.z = 0.028;
+        filterScreenMesh.userData.interactType = 'FILTER_SCREEN';
+        filterPanelGroup.add(filterScreenMesh);
+        interactableMeshes.push(filterScreenMesh);
+
+        function updateFilterPanelTexture() {
+            fCtx.fillStyle = '#0d0916';
+            fCtx.fillRect(0, 0, 320, 400);
+            fCtx.strokeStyle = '#9333ea';
+            fCtx.lineWidth = 8;
+            fCtx.strokeRect(8, 8, 304, 384);
+
+            fCtx.fillStyle = '#c084fc';
+            fCtx.font = 'bold 26px Chakra Petch, sans-serif';
+            fCtx.textAlign = 'center';
+            fCtx.fillText('BỘ LỌC KỆ GAME', 160, 58);
+
+            fCtx.fillStyle = '#1b132b';
+            fCtx.fillRect(28, 90, 264, 150);
+
+            fCtx.fillStyle = '#cbd5e1';
+            fCtx.font = '20px Inter, sans-serif';
+            fCtx.fillText('Từ khóa:', 160, 128);
+            fCtx.fillStyle = '#ffffff';
+            fCtx.font = 'bold 22px Inter, sans-serif';
+            fCtx.fillText(filterKeyword ? `"${filterKeyword}"` : '(Trống)', 160, 160);
+
+            fCtx.fillStyle = '#cbd5e1';
+            fCtx.font = '20px Inter, sans-serif';
+            fCtx.fillText('Thể loại:', 160, 200);
+            fCtx.fillStyle = '#c084fc';
+            fCtx.font = 'bold 22px Inter, sans-serif';
+            fCtx.fillText(filterGenre, 160, 230);
+
+            fCtx.fillStyle = '#9333ea';
+            fCtx.fillRect(36, 280, 248, 64);
+            fCtx.fillStyle = '#ffffff';
+            fCtx.font = 'bold 22px Chakra Petch, sans-serif';
+            fCtx.fillText('BẤM [E] ĐỂ LỌC', 160, 320);
+
+            filterTex.needsUpdate = true;
+        }
+        updateFilterPanelTexture();
+
+        /* --- HỘP ĐĨA GAME TRÊN KỆ --- */
+        function createDiscCaseTexture(game) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 360;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#0f0a18';
+            ctx.fillRect(0, 0, 256, 360);
+
+            ctx.fillStyle = game.accentHex;
+            ctx.fillRect(0, 0, 256, 48);
+
+            ctx.fillStyle = '#09060e';
+            ctx.font = 'bold 20px Chakra Petch, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('TASTER DISC', 128, 32);
+
+            ctx.beginPath();
+            ctx.arc(128, 155, 65, 0, Math.PI * 2);
+            ctx.fillStyle = game.accentHex;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(128, 155, 18, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f0a18';
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 22px Chakra Petch, sans-serif';
+            game.title.split(' ').forEach((w, i) => {
+                ctx.fillText(w, 128, 255 + i * 28);
+            });
+
+            return new THREE.CanvasTexture(c);
+        }
+
+        GAMES.forEach((game) => {
+            const coverTex = createDiscCaseTexture(game);
+            const sideMat = new THREE.MeshStandardMaterial({ color: game.colorHex, roughness: 0.4 });
+            const frontMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.35 });
+
+            const materials = [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat];
+            const discBox = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.38, 0.055), materials);
+
+            discBox.userData.interactType = 'DISC_ITEM';
+            discBox.userData.gameData = game;
+
+            scene.add(discBox);
+            interactableMeshes.push(discBox);
+            shelfCaseMeshes[game.id] = discBox;
+        });
+
+        function refreshShelfItems() {
+            const visibleGames = GAMES.filter(g => {
+                const isTaken = (heldGame && heldGame.id === g.id) || (insertedGame && insertedGame.id === g.id);
+                if (isTaken) return false;
+                const matchGenre = (filterGenre === 'ALL') || (g.genre === filterGenre);
+                const matchName = g.title.toLowerCase().includes(filterKeyword.toLowerCase());
+                return matchGenre && matchName;
+            });
+
+            GAMES.forEach(g => {
+                shelfCaseMeshes[g.id].visible = false;
+            });
+
+            visibleGames.forEach((g, idx) => {
+                const mesh = shelfCaseMeshes[g.id];
+                mesh.visible = true;
+
+                const row = Math.floor(idx / 4);
+                const col = idx % 4;
+                const posX = (SHELF_CENTER_X - SHELF_W / 2) + 0.32 + col * 0.42;
+                const posY = row === 0 ? 1.38 : 0.41;
+                const posZ = SHELF_Z + 0.04;
+
+                mesh.position.set(posX, posY, posZ);
+                mesh.rotation.y = 0.16;
+            });
+
+            const genreNameMap = {
+                'ALL': 'Tất cả',
+                'Action': 'Hành Động',
+                'Survival': 'Sinh Tồn',
+                'RPG': 'Nhập Vai',
+                'Strategy': 'Chiến Thuật'
+            };
+            const textSearch = filterKeyword ? ` | "${filterKeyword}"` : '';
+            document.getElementById('filter-label').textContent = `${genreNameMap[filterGenre]}${textSearch} (${visibleGames.length} đĩa)`;
+        }
+
+        /* =====================================================================
+           6. BÀN MÁY TÍNH MÀU ĐEN & GHẾ CÔNG THÁI HỌC TỶ LỆ LỚN CÂN ĐỐI VỚI BÀN
+        ===================================================================== */
+        const deskGroup = new THREE.Group();
+        deskGroup.position.set(1.45, 0, -3.75);
+        scene.add(deskGroup);
+
+        const DESK_W = 3.4;
+        const DESK_D = 1.4;
+        const DESK_H = 0.88;
+
+        const blackFurnitureMat = new THREE.MeshStandardMaterial({
+            color: 0x0c0c10,
+            roughness: 0.45,
+            metalness: 0.35
+        });
+
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(DESK_W, 0.1, DESK_D), blackFurnitureMat);
+        deskTop.position.y = DESK_H;
+        deskTop.castShadow = true;
+        deskTop.receiveShadow = true;
+        deskGroup.add(deskTop);
+
+        const deskTrim = new THREE.Mesh(
+            new THREE.BoxGeometry(DESK_W + 0.02, 0.02, DESK_D + 0.02),
+            new THREE.MeshBasicMaterial({ color: 0x7e22ce })
+        );
+        deskTrim.position.y = DESK_H;
+        deskGroup.add(deskTrim);
+
+        [-1.55, 1.55].forEach(lx => {
+            const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.09, DESK_H, 0.09), blackFurnitureMat);
+            frontLeg.position.set(lx, DESK_H / 2, 0.58);
+            deskGroup.add(frontLeg);
+
+            const backLeg = new THREE.Mesh(new THREE.BoxGeometry(0.09, DESK_H, 0.09), blackFurnitureMat);
+            backLeg.position.set(lx, DESK_H / 2, -0.58);
+            deskGroup.add(backLeg);
+
+            const bottomBar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 1.25), blackFurnitureMat);
+            bottomBar.position.set(lx, 0.03, 0);
+            deskGroup.add(bottomBar);
+        });
+
+        // Màn hình máy tính lớn
+        const monitorBase = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 0.32), blackFurnitureMat);
+        monitorBase.position.set(-0.35, DESK_H + 0.07, -0.25);
+        deskGroup.add(monitorBase);
+
+        const monitorNeck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 0.12), blackFurnitureMat);
+        monitorNeck.position.set(-0.35, DESK_H + 0.24, -0.32);
+        deskGroup.add(monitorNeck);
+
+        const monitorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.98, 0.07), blackFurnitureMat);
+        monitorFrame.position.set(-0.35, DESK_H + 0.72, -0.22);
+        monitorFrame.userData.interactType = 'MONITOR';
+        deskGroup.add(monitorFrame);
+        interactableMeshes.push(monitorFrame);
+
+        const screenCanvas = document.createElement('canvas');
+        screenCanvas.width = 800;
+        screenCanvas.height = 450;
+        const sCtx = screenCanvas.getContext('2d');
+        const screenTex = new THREE.CanvasTexture(screenCanvas);
+
+        const monitorScreen = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.58, 0.88),
+            new THREE.MeshBasicMaterial({ map: screenTex })
+        );
+        monitorScreen.position.set(-0.35, DESK_H + 0.72, -0.183);
+        monitorScreen.userData.interactType = 'MONITOR';
+        deskGroup.add(monitorScreen);
+        interactableMeshes.push(monitorScreen);
+
+        function updatePCMonitorTexture() {
+            sCtx.fillStyle = '#09060e';
+            sCtx.fillRect(0, 0, 800, 450);
+            sCtx.strokeStyle = '#9333ea';
+            sCtx.lineWidth = 8;
+            sCtx.strokeRect(12, 12, 776, 426);
+
+            if (!insertedGame) {
+                sCtx.fillStyle = '#94a3b8';
+                sCtx.font = 'bold 34px Chakra Petch, sans-serif';
+                sCtx.textAlign = 'center';
+                sCtx.fillText('NO DISC INSERTED', 400, 205);
+                sCtx.font = '22px Inter, sans-serif';
+                sCtx.fillText('Lấy đĩa ở kệ bên trái và đút vào thùng PC', 400, 250);
+            } else {
+                sCtx.fillStyle = '#c084fc';
+                sCtx.font = 'bold 38px Chakra Petch, sans-serif';
+                sCtx.textAlign = 'center';
+                sCtx.fillText(insertedGame.title, 400, 175);
+
+                sCtx.fillStyle = '#22c55e';
+                sCtx.fillRect(210, 225, 380, 68);
+                sCtx.fillStyle = '#09060e';
+                sCtx.font = 'bold 26px Chakra Petch, sans-serif';
+                sCtx.fillText('▶ NHÌN MÀN HÌNH & BẤM [E]', 400, 268);
+            }
+            screenTex.needsUpdate = true;
+        }
+        updatePCMonitorTexture();
+
+        // Thùng PC
+        const pcCase = new THREE.Mesh(
+            new THREE.BoxGeometry(0.52, 0.88, 0.92),
+            blackFurnitureMat
+        );
+        pcCase.position.set(1.18, DESK_H + 0.49, -0.05);
+        pcCase.userData.interactType = 'PC_CASE';
+        deskGroup.add(pcCase);
+        interactableMeshes.push(pcCase);
+
+        const discSlotLed = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, 0.04, 0.025),
+            new THREE.MeshBasicMaterial({ color: 0xa855f7 })
+        );
+        discSlotLed.position.set(1.18, DESK_H + 0.74, 0.415);
+        discSlotLed.userData.interactType = 'PC_CASE';
+        deskGroup.add(discSlotLed);
+        interactableMeshes.push(discSlotLed);
+
+        // Bàn phím & chuột
+        const deskMat = new THREE.Mesh(
+            new THREE.BoxGeometry(1.35, 0.01, 0.45),
+            new THREE.MeshStandardMaterial({ color: 0x130d1c, roughness: 0.9 })
+        );
+        deskMat.position.set(-0.25, DESK_H + 0.055, 0.32);
+        deskGroup.add(deskMat);
+
+        const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 0.25), blackFurnitureMat);
+        keyboard.position.set(-0.48, DESK_H + 0.072, 0.32);
+        deskGroup.add(keyboard);
+
+        const mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.042, 0.145), blackFurnitureMat);
+        mouseBody.position.set(0.18, DESK_H + 0.078, 0.32);
+        deskGroup.add(mouseBody);
+
+        const mouseWheel = new THREE.Mesh(
+            new THREE.BoxGeometry(0.016, 0.014, 0.032),
+            new THREE.MeshBasicMaterial({ color: 0xc084fc })
+        );
+        mouseWheel.position.set(0.18, DESK_H + 0.098, 0.28);
+        deskGroup.add(mouseWheel);
+
+        // Ghế công thái học tỷ lệ lớn cân xứng với bàn 3.4m x 1.4m
+        function createErgonomicChair() {
+            const chair = new THREE.Group();
+            chair.position.set(1.05, 0, -2.25);
+            chair.rotation.y = 0.22;
+
+            const blackFrameMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0d, metalness: 0.5, roughness: 0.35 });
+            const blackMeshMat = new THREE.MeshStandardMaterial({ color: 0x121217, roughness: 0.85 });
+            const purpleAccentMat = new THREE.MeshStandardMaterial({ color: 0x6b21a8, roughness: 0.4 });
+
+            // Chân sao 5 cánh rộng vững chãi
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * Math.PI * 2) / 5;
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.055, 0.48), blackFrameMat);
+                leg.position.set(Math.sin(angle) * 0.24, 0.08, Math.cos(angle) * 0.24);
+                leg.rotation.y = angle;
+                chair.add(leg);
+
+                const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.045, 14), blackFrameMat);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(Math.sin(angle) * 0.45, 0.036, Math.cos(angle) * 0.45);
+                chair.add(wheel);
+            }
+
+            // Trụ piston nâng hạ
+            const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.50, 16), blackFrameMat);
+            piston.position.y = 0.33;
+            chair.add(piston);
+
+            // Đệm ngồi lớn (cao ~0.62m để khớp mặt bàn cao 0.88m)
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.11, 0.72), blackMeshMat);
+            seat.position.set(0, 0.62, 0);
+            seat.castShadow = true;
+            chair.add(seat);
+
+            // Tay vịn 2 bên
+            [-0.42, 0.42].forEach(ax => {
+                const armPost = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.32, 0.07), blackFrameMat);
+                armPost.position.set(ax, 0.78, 0.03);
+                chair.add(armPost);
+
+                const armPad = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.38), blackMeshMat);
+                armPad.position.set(ax, 0.94, 0.05);
+                chair.add(armPad);
+            });
+
+            // Khung sống lưng & tựa lưng cao
+            const spine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 0.06), blackFrameMat);
+            spine.position.set(0, 1.04, 0.35);
+            spine.rotation.x = -0.1;
+            chair.add(spine);
+
+            const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.76, 0.065), blackMeshMat);
+            backrest.position.set(0, 1.12, 0.31);
+            backrest.rotation.x = -0.1;
+            backrest.castShadow = true;
+            chair.add(backrest);
+
+            // Đệm đỡ thắt lưng viền tím
+            const lumbar = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.18, 0.075), purpleAccentMat);
+            lumbar.position.set(0, 0.88, 0.28);
+            lumbar.rotation.x = -0.1;
+            chair.add(lumbar);
+
+            // Cổ & tựa đầu
+            const neck = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.20, 0.045), blackFrameMat);
+            neck.position.set(0, 1.56, 0.35);
+            chair.add(neck);
+
+            const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.20, 0.075), blackMeshMat);
+            headrest.position.set(0, 1.68, 0.32);
+            headrest.rotation.x = 0.08;
+            chair.add(headrest);
+
+            scene.add(chair);
+        }
+        createErgonomicChair();
+
+        /* =====================================================================
+           7. THẺ / ĐĨA GAME CẦM TRÊN TAY NGƯỜI CHƠI
+        ===================================================================== */
+        const handDiscGroup = new THREE.Group();
+        const discOuter = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.125, 0.125, 0.008, 28),
+            new THREE.MeshStandardMaterial({ color: 0xc084fc, metalness: 0.75, roughness: 0.2 })
+        );
+        const discHole = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.028, 0.028, 0.01, 16),
+            new THREE.MeshBasicMaterial({ color: 0x09060e })
+        );
+        handDiscGroup.add(discOuter, discHole);
+        handDiscGroup.rotation.x = Math.PI / 2.6;
+        handDiscGroup.position.set(0.30, -0.24, -0.48);
+        handDiscGroup.visible = false;
+        camera.add(handDiscGroup);
+        scene.add(camera);
+
+        /* =====================================================================
+           8. ĐIỀU KHIỂN GÓC NHÌN FPS & PHÍM TƯƠNG TÁC (E & Q)
+        ===================================================================== */
+        let yaw = 0, pitch = 0;
+        const keys = {};
+        let isLocked = false;
+        let currentHit = null;
+
+        const raycaster = new THREE.Raycaster();
+        raycaster.far = 3.5;
+
+        const lockHint = document.getElementById('lock-hint');
+        const promptBox = document.getElementById('prompt-box');
+        const promptText = document.getElementById('prompt-text');
+        const crosshair = document.getElementById('crosshair');
+
+        renderer.domElement.addEventListener('click', () => {
+            if (!isModalOpen && !isLocked) {
+                document.body.requestPointerLock();
+            }
+        });
+
+        document.addEventListener('pointerlockchange', () => {
+            isLocked = document.pointerLockElement === document.body;
+            lockHint.style.display = (isLocked || isModalOpen) ? 'none' : 'block';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isLocked || isModalOpen) return;
+            yaw -= e.movementX * 0.0022;
+            pitch -= e.movementY * 0.0022;
+            pitch = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, pitch));
+            camera.rotation.order = 'YXZ';
+            camera.rotation.y = yaw;
+            camera.rotation.x = pitch;
+        });
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+
+            if (e.code === 'KeyE' && !isModalOpen && currentHit) {
+                handleInteract();
+            }
+
+            if (e.code === 'KeyQ' && !isModalOpen && heldGame) {
+                returnHeldGameToShelf();
+            }
+
+            if (e.code === 'Escape' && isModalOpen) {
+                closeAllModals();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        /* =====================================================================
+           9. XỬ LÝ TƯƠNG TÁC KHI BẤM E & Q
+        ===================================================================== */
+        function returnHeldGameToShelf() {
+            if (!heldGame) return;
+            heldGame = null;
+            handDiscGroup.visible = false;
+            refreshShelfItems();
+            updateHUD();
+        }
+
+        function handleInteract() {
+            const type = currentHit.userData.interactType;
+
+            if (type === 'ROOM_DOOR') {
+                isDoorOpen = !isDoorOpen;
+            } else if (type === 'DISC_ITEM') {
+                const picked = currentHit.userData.gameData;
+                if (!picked) return;
+                heldGame = picked;
+                discOuter.material.color.setHex(heldGame.colorHex);
+                handDiscGroup.visible = true;
+                refreshShelfItems();
+                updateHUD();
+            } else if (type === 'FILTER_SCREEN') {
+                openFilterModal();
+            } else if (type === 'PC_CASE') {
+                if (heldGame && !insertedGame) {
+                    insertedGame = heldGame;
+                    heldGame = null;
+                    handDiscGroup.visible = false;
+                    discSlotLed.material.color.setHex(0x22c55e);
+                    updateHUD();
+                    updatePCMonitorTexture();
+                    refreshShelfItems();
+                } else if (!heldGame && insertedGame) {
+                    heldGame = insertedGame;
+                    insertedGame = null;
+                    discOuter.material.color.setHex(heldGame.colorHex);
+                    handDiscGroup.visible = true;
+                    discSlotLed.material.color.setHex(0xa855f7);
+                    updateHUD();
+                    updatePCMonitorTexture();
+                    refreshShelfItems();
+                }
+            } else if (type === 'MONITOR') {
+                if (insertedGame) {
+                    openPCModal();
+                }
+            }
+        }
+
+        function openFilterModal() {
+            isModalOpen = true;
+            document.exitPointerLock();
+            document.getElementById('search-input').value = filterKeyword;
+            document.getElementById('genre-select').value = filterGenre;
+            document.getElementById('filter-modal').classList.add('open');
+        }
+
+        function applyShelfFilter() {
+            filterKeyword = document.getElementById('search-input').value.trim();
+            filterGenre = document.getElementById('genre-select').value;
+            refreshShelfItems();
+            updateFilterPanelTexture();
+            closeAllModals();
+        }
+
+        function resetShelfFilter() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('genre-select').value = 'ALL';
+            applyShelfFilter();
+        }
+
+        function openPCModal() {
+            if (!insertedGame) return;
+            if (!insertedGame.playable || !insertedGame.path) {
+                alert(`Tựa game "${insertedGame.title}" đang trong quá trình rèn giũa (Sắp ra mắt)! Hãy thử đĩa IRON TREAD: OVERDRIVE.`);
+                return;
+            }
+            isModalOpen = true;
+            document.exitPointerLock();
+            document.getElementById('pc-running-title').innerHTML = `<i class="fa-solid fa-display"></i> ĐANG CHẠY: ${insertedGame.title}`;
+            document.getElementById('pc-newtab').href = insertedGame.path;
+            document.getElementById('game-frame').src = insertedGame.path;
+            document.getElementById('pc-modal').classList.add('open');
+        }
+
+        function closeAllModals() {
+            isModalOpen = false;
+            document.getElementById('filter-modal').classList.remove('open');
+            document.getElementById('pc-modal').classList.remove('open');
+            document.getElementById('game-frame').src = '';
+            document.body.requestPointerLock();
+        }
+
+        function updateHUD() {
+            document.getElementById('hand-label').textContent = heldGame ? `Thẻ: ${heldGame.title}` : 'Trống (Chưa cầm thẻ)';
+            document.getElementById('pc-disc-label').textContent = insertedGame ? insertedGame.title : 'Trống';
+            document.getElementById('return-hint').style.display = heldGame ? 'block' : 'none';
+        }
+
+        /* =====================================================================
+           10. VÒNG LẶP DI CHUYỂN, VA CHẠM TƯỜNG/CỬA CHẶT CHẼ & RAYCAST
+        ===================================================================== */
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+
+            // Hiệu ứng xoay mở / đóng cánh cửa mượt mà
+            if (doorPivot) {
+                const targetAngle = isDoorOpen ? -Math.PI * 0.55 : 0;
+                doorPivot.rotation.y += (targetAngle - doorPivot.rotation.y) * Math.min(1, dt * 8);
+            }
+
+            if (!isModalOpen) {
+                const speed = 4.0 * dt;
+                const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+                const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+
+                const moveVec = new THREE.Vector3();
+                if (keys['KeyW'] || keys['ArrowUp']) moveVec.add(forward);
+                if (keys['KeyS'] || keys['ArrowDown']) moveVec.sub(forward);
+                if (keys['KeyA'] || keys['ArrowLeft']) moveVec.sub(right);
+                if (keys['KeyD'] || keys['ArrowRight']) moveVec.add(right);
+                if (moveVec.lengthSq() > 0) moveVec.normalize().multiplyScalar(speed);
+
+                // Vùng tường ngăn giữa hành lang và phòng tại z = HALF (5.0), độ dày va chạm từ 4.55 đến 5.45
+                // Khoảng lọt lòng khung cửa cho phép đi qua khi cửa mở: |x| <= 0.36
+                const WALL_Z_MIN = HALF - 0.45;
+                const WALL_Z_MAX = HALF + 0.45;
+                const DOOR_CLEAR_X = 0.36;
+
+                let newX = camera.position.x + moveVec.x;
+                let newZ = camera.position.z;
+
+                // 1. Kiểm tra va chạm theo trục X trước (ngăn kẹt hoặc xuyên mép khung tường khi đang đứng trong vùng khung cửa)
+                if (newZ > WALL_Z_MIN && newZ < WALL_Z_MAX) {
+                    if (!isDoorOpen || Math.abs(newX) > DOOR_CLEAR_X) {
+                        newX = camera.position.x;
+                    }
+                }
+                if (newZ > HALF) {
+                    newX = Math.max(-2.1, Math.min(2.1, newX));
+                } else {
+                    newX = Math.max(-HALF + 0.65, Math.min(HALF - 0.65, newX));
+                }
+
+                // 2. Kiểm tra va chạm theo trục Z
+                let candidateZ = camera.position.z + moveVec.z;
+                if (candidateZ > WALL_Z_MIN && candidateZ < WALL_Z_MAX) {
+                    // Nếu cửa đang đóng HOẶC người chơi không đứng thẳng hàng trong khung cửa -> chặn đứng trước mặt tường
+                    if (!isDoorOpen || Math.abs(newX) > DOOR_CLEAR_X) {
+                        if (camera.position.z >= HALF) {
+                            candidateZ = Math.max(WALL_Z_MAX, candidateZ);
+                        } else {
+                            candidateZ = Math.min(WALL_Z_MIN, candidateZ);
+                        }
+                    }
+                }
+
+                if (candidateZ > HALF) {
+                    candidateZ = Math.min(8.6, candidateZ);
+                } else {
+                    const zMinLimit = newX > -0.5 ? -2.1 : -3.45;
+                    candidateZ = Math.max(zMinLimit, candidateZ);
+                }
+
+                camera.position.set(newX, camera.position.y, candidateZ);
+
+                if (handDiscGroup.visible) handDiscGroup.rotation.z += dt * 1.8;
+
+                // Raycast kiểm tra vật thể trước tâm ngắm
+                raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+                const visibleTargets = interactableMeshes.filter(m => m.visible);
+                const hits = raycaster.intersectObjects(visibleTargets, false);
+
+                if (hits.length > 0) {
+                    currentHit = hits[0].object;
+                    const type = currentHit.userData.interactType;
+
+                    if (type === 'ROOM_DOOR') {
+                        promptText.textContent = isDoorOpen ? 'Đóng cửa phòng' : 'Mở cửa bước vào phòng';
+                        promptBox.style.display = 'flex';
+                        crosshair.classList.add('active');
+                    } else if (type === 'DISC_ITEM') {
+                        const g = currentHit.userData.gameData;
+                        promptText.textContent = `[${g.title}] — Lấy thẻ game`;
+                        promptBox.style.display = 'flex';
+                        crosshair.classList.add('active');
+                    } else if (type === 'FILTER_SCREEN') {
+                        promptText.textContent = 'Mở bảng nhập tên & lọc game trên kệ';
+                        promptBox.style.display = 'flex';
+                        crosshair.classList.add('active');
+                    } else if (type === 'PC_CASE') {
+                        if (heldGame && !insertedGame) {
+                            promptText.textContent = `Đút đĩa [${heldGame.title}] vào thùng PC`;
+                            promptBox.style.display = 'flex';
+                            crosshair.classList.add('active');
+                        } else if (!heldGame && insertedGame) {
+                            promptText.textContent = `Lấy đĩa [${insertedGame.title}] ra khỏi thùng PC`;
+                            promptBox.style.display = 'flex';
+                            crosshair.classList.add('active');
+                        } else {
+                            promptText.textContent = 'Ổ đĩa PC đang trống';
+                            promptBox.style.display = 'flex';
+                            crosshair.classList.remove('active');
+                        }
+                    } else if (type === 'MONITOR') {
+                        if (insertedGame) {
+                            promptText.textContent = `Chơi [${insertedGame.title}]`;
+                            promptBox.style.display = 'flex';
+                            crosshair.classList.add('active');
+                        } else {
+                            promptText.textContent = 'Chưa có đĩa trong thùng PC';
+                            promptBox.style.display = 'flex';
+                            crosshair.classList.remove('active');
+                        }
+                    }
+                } else {
+                    currentHit = null;
+                    promptBox.style.display = 'none';
+                    crosshair.classList.remove('active');
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        refreshShelfItems();
+        animate();
+    </script>
+</body>
+</html>

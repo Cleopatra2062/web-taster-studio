@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection Orc - Orc Killer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0b0f19;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 100;
+            border-bottom: 2px solid #334155;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-exit {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-exit:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(239, 68, 68, 0.5);
+        }
+
+        .header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #a855f7;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(168, 85, 247, 0.6), 3px 3px 0px #4c1d95;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .orc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .orc-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .header-title {
+                font-size: 18px;
+                letter-spacing: 1px;
+            }
+            .btn-exit {
+                padding: 8px 14px;
+                font-size: 13px;
+            }
+        }
+
+        .orc-card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 14px;
+            height: 390px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transform: scale(0.92); /* Thu nhỏ thẻ ban đầu */
+            will-change: transform;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        /* Khi di chuột vào: Phóng to lên và nghiêng 10 độ */
+        .orc-card:not(.coming-soon):hover {
+            transform: scale(1.06) rotate(5deg);
+            border-color: #a855f7;
+            box-shadow: 0 15px 30px rgba(168, 85, 247, 0.45);
+            z-index: 20;
+        }
+
+        .orc-card.coming-soon {
+            background: rgba(30, 41, 59, 0.4);
+            border: 2px dashed #475569;
+            justify-content: center;
+            align-items: center;
+            opacity: 0.8;
+        }
+
+        .orc-card.coming-soon:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+            opacity: 1;
+        }
+
+        .coming-soon-icon {
+            font-size: 48px;
+            color: #64748b;
+            margin-bottom: 15px;
+            animation: pulseIcon 2s infinite alternate;
+        }
+
+        .coming-soon-text {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #38bdf8;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+
+        .coming-soon-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        @keyframes pulseIcon {
+            0% { transform: scale(1); color: #64748b; }
+            100% { transform: scale(1.1); color: #38bdf8; }
+        }
+
+        .canvas-wrapper {
+            width: 130px;
+            height: 130px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 5px;
+            margin-bottom: 12px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .orc-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #f8fafc;
+            margin-bottom: 12px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orc-stats {
+            width: 100%;
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid #1e293b;
+            margin-top: auto;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .stat-item i {
+            width: 20px;
+        }
+
+        .stat-val {
+            font-weight: bold;
+            color: #f1f5f9;
+        }
+
+        .skill-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(5px);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            border-radius: 12px;
+            transform: translateY(-100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .orc-card:hover .skill-overlay {
+            transform: translateY(0);
+        }
+
+        .skill-title {
+            color: #c084fc;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #a855f7;
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .map-badge {
+            margin-top: 15px;
+            display: inline-block;
+            font-size: 11px;
+            background: #334155;
+            color: #38bdf8;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="btn-exit" id="exitBtn">
+            <i class="fa-solid fa-arrow-left"></i> THOÁT
+        </button>
+        <h1 class="header-title">COLLECTION - ORC</h1>
+    </header>
+
+    <div class="container">
+        <div class="orc-grid" id="orcGrid"></div>
+    </div>
+
+<script>
+
+document.getElementById('exitBtn').onclick = () => {
+    window.close();
+    window.location.href = '../index.html'; // Nếu 2 file nằm cùng thư mục thì sửa thành 'index_2.html'
+};
+
+const ORCS_DATA = [
+    {
+        type: 'NORMAL_RED',
+        name: 'Orc Thường (Đỏ)',
+        hp: 2, damage: 1, speed: 1.2,
+        color: '#ef4444', borderColor: '#b91c1c', radius: 13,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Tấn Công Cơ Bản',
+        skillDesc: 'Sức mạnh đồng đều, tiến thẳng về phía người chơi. Không có khả năng đặc biệt.'
+    },
+    {
+        type: 'FAST_GREEN',
+        name: 'Orc Tốc Độ (Xanh)',
+        hp: 1, damage: 1, speed: 2.1,
+        color: '#15803d', borderColor: '#166534', radius: 11,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Xung Phong',
+        skillDesc: 'Di chuyển với tốc độ cực cao giúp tiếp cận mục tiêu nhanh chóng nhưng máu rất yếu.'
+    },
+    {
+        type: 'RANGED_PURPLE',
+        name: 'Orc Bắn Xa (Tím)',
+        hp: 2, damage: 1, speed: 0.9,
+        color: '#a78bfa', borderColor: '#6d28d9', radius: 13,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Cầu Ma Thuật',
+        skillDesc: 'Giữ khoảng cách với người chơi và bắn ra các viên đạn ma thuật gây sát thương từ xa.'
+    },
+    {
+        type: 'BIG_RED',
+        name: 'Orc Khổng Lồ',
+        hp: 5, damage: 1, speed: 0.8,
+        color: '#991b1b', borderColor: '#450a0a', radius: 24,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Thân Thể Thép',
+        skillDesc: 'Kích thước đồ sộ và lượng máu lớn, đóng vai trò làm lá chắn cho đồng minh.'
+    },
+    {
+        type: 'SPLIT',
+        name: 'Orc Phân Tách',
+        hp: 3, damage: 1, speed: 1.1,
+        color: '#db2777', borderColor: '#9d174d', radius: 15,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Phân Tách Linh Hồn',
+        skillDesc: 'Khi bị tiêu diệt sẽ lập tức phân tách thành 2 con Orc nhỏ hơn tiếp tục tấn công.'
+    },
+    {
+        type: 'SHADOW',
+        name: 'Orc Bóng Tối',
+        hp: 2, damage: 1, speed: 1.3,
+        color: '#4b5563', borderColor: '#1f2937', radius: 13,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Xuyên Tường & Ảo Ảnh',
+        skillDesc: 'Khả năng di chuyển xuyên qua chướng ngại vật và liên tục tạo ra 2 phân thân ảo ảnh bóng tối.'
+    },
+    {
+        type: 'BERSERKER_ORC',
+        name: 'Orc Cuồng Chiến',
+        hp: 4, damage: 1, speed: 1.4,
+        color: '#ea580c', borderColor: '#9a3412', radius: 14,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Cơn Phẫn Nộ',
+        skillDesc: 'Khi lượng máu giảm xuống dưới 50%, Orc bật chế độ cuồng chiến tăng mạnh tốc độ di chuyển.'
+    },
+    {
+        type: 'KAMIKAZE_ORC',
+        name: 'Orc Cảm Tử',
+        hp: 1, damage: 2, speed: 2.3,
+        color: '#eab308', borderColor: '#a16207', radius: 10,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Bộc Phá Hủy Diệt',
+        skillDesc: 'Lao thẳng vào người chơi và tự nổ tung, gây sát thương lớn và đẩy văng quái xung quanh.'
+    },
+    {
+        type: 'VAMPIRE_ORC',
+        name: 'Orc Hút Máu',
+        hp: 4, damage: 1, speed: 1.3,
+        color: '#000000', borderColor: '#ef4444', radius: 13,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Hóa Dơi & Hồi HP',
+        skillDesc: 'Tự động biến hình thành Dơi lướt xuyên chướng ngại vật sau 5s. Hồi lại 1 Tim khi đánh trúng mục tiêu.'
+    },
+    {
+        type: 'BLINK_ORC',
+        name: 'Orc Tốc Biến',
+        hp: 3, damage: 1, speed: 1.1,
+        color: '#06b6d4', borderColor: '#0e7490', radius: 12,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Tốc Biến Né Đạn',
+        skillDesc: 'Ngay khi chịu đòn đánh đầu tiên, Orc lập tức dịch chuyển tức thời ra đằng sau người chơi.'
+    },
+    {
+        type: 'DEVOURER_ORC',
+        name: 'Orc Nuốt Chửng',
+        hp: 6, damage: 1, speed: 0.7,
+        color: '#581c87', borderColor: '#3b0764', radius: 18,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Nuốt Chửng & Tiến Hóa',
+        skillDesc: 'Nuốt chửng đồng minh gục ngã gần đó để hồi phục toàn bộ máu, tăng kích thước và tăng sát thương.'
+    },
+    {
+        type: 'ELECTRIC_ORC',
+        name: 'Orc Giật Điện',
+        hp: 3, damage: 1, speed: 1.1,
+        color: '#facc15', borderColor: '#eab308', radius: 13,
+        map: 'Tất cả bản đồ',
+        skillTitle: 'Dây Điện Cao Thế',
+        skillDesc: 'Nối dây điện với vật cản hoặc Orc khác. Người chơi đứng gần dây điện sẽ bị giật mất HP liên tục trong 2 giây. Tiêu diệt Orc liên kết để ngắt dây.'
+    },
+    {
+        type: 'ROLLING_BOULDER',
+        name: 'Orc Đá Lăn',
+        hp: 3, damage: 1, speed: 1.0,
+        color: '#9ca3af', borderColor: '#4b5563', radius: 14,
+        map: '🌲 Rừng rậm',
+        skillTitle: 'Giáp Đá Cổ Đại',
+        skillDesc: 'Sở hữu lớp giáp đá giảm sát thương. Giáp đá sẽ tự động hồi phục sau 3 giây khi bị phá hủy.'
+    },
+    {
+        type: 'BUSH_AMBUSHER',
+        name: 'Orc Phục Kích',
+        hp: 1, damage: 1, speed: 1.2,
+        color: '#064e3b', borderColor: '#022c22', radius: 13,
+        map: '🌲 Rừng rậm',
+        skillTitle: 'Ẩn Nấp Bụi Rậm',
+        skillDesc: 'Nguỵ trang thành bụi cây sau mỗi 5s. Khi người chơi tiến lại gần sẽ đột ngột lao ra lao tới.'
+    },
+    {
+        type: 'POISON_MUSHROOM_ORC',
+        name: 'Orc Nấm Độc',
+        hp: 3, damage: 0.5, speed: 1.1,
+        color: '#78350f', borderColor: '#451a03', radius: 13,
+        map: '🌲 Rừng rậm',
+        skillTitle: 'Nấm Độc & Sương Mù',
+        skillDesc: 'Di chuyển ngẫu nhiên, bỏ chạy khi người chơi đến gần (<300px). Bắn quả nấm về phía người chơi, sau 5s nấm tự nổ tạo làn sương xanh lá (2s). Ở trong sương mù giảm tầm nhìn còn 250px, hiệu ứng nền xanh lá đậm và nhận 0.5 ST/s.'
+    },
+    {
+        type: 'BURROWER',
+        name: 'Orc Độn Thổ',
+        hp: 3, damage: 1, speed: 1.0,
+        color: '#9a6312', borderColor: '#451a03', radius: 13,
+        map: '🏜️ Sa mạc',
+        skillTitle: 'Ẩn Nấp Dưới Cát',
+        skillDesc: 'Độn thổ dưới cát sau mỗi 5s, miễn nhiễm đạn bắn hoàn toàn cho đến khi ngoi lên mặt đất.'
+    },
+    {
+        type: 'SANDSTORM_CAVALRY',
+        name: 'Kị Binh Bão Cát',
+        hp: 2, damage: 1, speed: 2.0,
+        color: '#fdba74', borderColor: '#ea580c', radius: 13,
+        map: '🏜️ Sa mạc',
+        skillTitle: 'Vòng Lốc Xoáy',
+        skillDesc: 'Tạo vùng bão cát xung quanh mình khiến mọi đường đạn của người chơi bị lệch hướng.'
+    },
+    {
+        type: 'DAZZLING_ORC',
+        name: 'Orc Chói Chan',
+        hp: 10, damage: 1, speed: 1.3,
+        color: '#d97706', borderColor: '#78350f', radius: 16,
+        map: '🏜️ Sa mạc',
+        skillTitle: 'Hào Quang & Tia Nắng Mù Lòe',
+        skillDesc: 'Giữ khoảng cách xa với người chơi. Sau mỗi 2 giây phát ra tia nắng hình nón chiếu dài vào người chơi trong 1 giây. Nếu nhìn trực diện vào Orc sẽ bị màn hình trắng xóa tạm thời (quay mặt đi để hết mù).'
+    },
+    {
+        type: 'MUMMY_ORC',
+        name: 'Orc Xác Ướp',
+        hp: 5, damage: 1, speed: 1.1,
+        color: '#78350f', borderColor: '#451a03', radius: 14,
+        map: '🏜️ Sa mạc',
+        skillTitle: 'Quấn Băng & Hồi Sinh Bất Tử',
+        skillDesc: 'Toàn thân quấn băng trắng với đôi mắt đỏ rực. Khi bị hạ gục sẽ biến thành đống giấy 3 HP. Nếu không phá hủy đống giấy trong vòng 2 giây, quái sẽ tự hồi sinh với full máu!'
+    },
+    {
+        type: 'HELLFIRE_BOMBER',
+        name: 'Orc Hỏa Ngục',
+        hp: 2, damage: 1, speed: 1.2,
+        color: '#f97316', borderColor: '#7c2d12', radius: 14,
+        map: '🔥 Địa ngục',
+        skillTitle: 'Bão Hỏa Cầu',
+        skillDesc: 'Trang bị 2 ống phóng hỏa cầu sau lưng. Khi bị hạ gục sẽ tự động phóng ra 4 quả cầu lửa 4 hướng.'
+    },
+    {
+        type: 'ASHE_SHIELD',
+        name: 'Khiên Tro Tàn',
+        hp: 3, damage: 1, speed: 0.7,
+        color: '#6b7280', borderColor: '#374151', radius: 14,
+        map: '🔥 Địa ngục',
+        skillTitle: 'Khiên Thép Chống Đạn',
+        skillDesc: 'Mang lá chắn lớn phía trước. Mọi đạn bắn trực diện vào mặt khiên đều bị chặn lại hoàn toàn.'
+    },
+    {
+        type: 'HELL_DRAINER',
+        name: 'Quỷ Hút Máu Địa Ngục',
+        hp: 6, damage: 1, speed: 0.9,
+        color: '#ef4444', borderColor: '#f97316', radius: 18,
+        map: '🔥 Địa ngục',
+        skillTitle: 'Hút Máu & Nhân Bản Quỷ',
+        skillDesc: 'Hút máu các Orc xung quanh làm tăng HP. Khi HP đạt gấp đôi (12 HP) sẽ triệu hồi 5 quỷ con đi xuyên tường 1 HP.'
+    },
+    {
+        type: 'CHARGER_ORC',
+        name: 'Orc Cuồng Tông',
+        hp: 8, damage: 3, speed: 1.0,
+        color: '#f97316', borderColor: '#000000', radius: 16,
+        map: '🔥 Địa ngục',
+        skillTitle: 'Đường Tông Tàn Phốc',
+        skillDesc: 'Khi lại gần người chơi 150px sẽ kẻ đường đỏ cảnh báo và tích lực 2s. Sau đó lao thẳng phá vỡ vật cản, gây 3 sát thương và stun người chơi 1.2s.'
+    },
+    {
+        type: 'PRISM_ORC',
+        name: 'Orc Lăng Kính',
+        hp: 2, damage: 1, speed: 1.4,
+        color: '#d8b4fe', borderColor: '#a855f7', radius: 13,
+        map: '💎 Tinh thể',
+        skillTitle: 'Phản Xạ Tia Ma Thuật',
+        skillDesc: 'Có 30% tỷ lệ phản lại đạn của người chơi thành tia laser ma thuật phản công nguy hiểm.'
+    },
+    {
+        type: 'SPACE_MANIPULATOR',
+        name: 'Kẻ Thao Túng Không Gian',
+        hp: 4, damage: 1, speed: 0.9,
+        color: '#3b0764', borderColor: '#6b21a8', radius: 15,
+        map: '💎 Tinh thể',
+        skillTitle: 'Hoán Đổi Viễn Dịch',
+        skillDesc: 'Định kỳ hoán đổi vị trí của bản thân với con Orc đang ở gần người chơi nhất.'
+    },
+    {
+        type: 'CRYSTAL_ARMOR_ORC',
+        name: 'Orc Giáp Tinh Thể',
+        hp: 4, damage: 1, speed: 1.1,
+        color: '#c084fc', borderColor: '#7e22ce', radius: 15,
+        map: '💎 Vết nứt tinh thể',
+        skillTitle: 'Giáp Phản Đạn Tinh Thể',
+        skillDesc: 'Sở hữu lớp giáp ảo neon chịu được 3 phát đạn. Mỗi khi bị bắn trúng lúc còn giáp, đạn sẽ bị bẻ gãy thành 2 viên nhỏ bật ngược lại tấn công Player (1/2 damage). Giáp hồi lại sau 2s khi vỡ.'
+    },
+    {
+        type: 'CRYSTAL_POISON_ORC',
+        name: 'Orc Quăng Độc Tinh Thể',
+        hp: 4, damage: 1, speed: 1.0,
+        color: '#581c87', borderColor: '#1e1b4b', radius: 14,
+        map: '💎 Vết nứt tinh thể',
+        skillTitle: 'Gai Tinh Thể Độc Cyan',
+        skillDesc: 'Giữ khoảng cách tầm trung với người chơi và quăng bình độc tinh thể. Sau 1 giây, bình độc biến thành vùng gai tinh thể tím nhạt chứa các khối thoi Cyan gây sát thương mỗi 1 giây (tồn tại 3 giây).'
+    },
+    {
+        type: 'SYSTEM_GLITCH_ORC',
+        name: 'Orc Lỗi Hệ Thống',
+        hp: 2, damage: 1, speed: 1.3,
+        color: '#00ffff', borderColor: '#0891b2', radius: 12,
+        map: '🌐 Cyber Tundra',
+        skillTitle: 'Dịch Chuyển Glitch',
+        skillDesc: 'Dữ liệu bị lỗi khiến quái liên tục dịch chuyển tức thời ngẫu nhiên xung quanh người chơi.'
+    },
+    {
+        type: 'DRONE_MASTER_ORC',
+        name: 'Orc Điều Khiển Drone',
+        hp: 3, damage: 1, speed: 0.8,
+        color: '#94a3b8', borderColor: '#475569', radius: 14,
+        map: '🌐 Cyber Tundra',
+        skillTitle: 'Drone Bảo Vệ',
+        skillDesc: 'Triệu hồi 2 Drone bay xoay quanh bảo vệ. Orc miễn nhiễm sát thương cho đến khi Drone bị phá hủy.'
+    },
+    {
+        type: 'CYBER_SCREAMER',
+        name: 'Orc Tiếng Hét Cyber',
+        hp: 8, damage: 2, speed: 1.3,
+        color: '#00ffff', borderColor: '#00ffff', radius: 15,
+        map: '🌐 Cyber Tundra',
+        skillTitle: 'Sóng Âm Cyber & Loạn Thị',
+        skillDesc: 'Mỗi 1.5s tạo sóng âm hình nón màu xám hướng về phía người chơi. Trúng sóng âm sẽ làm giảm tầm nhìn và gây hiệu ứng loạn thị/mù mắt trong 2 giây.'
+    },
+    {
+        type: 'ROCK_MOTHER_ORC',
+        name: 'Orc Đá Cổ Đại',
+        hp: 12, damage: 1, speed: 0,
+        color: '#4b5563', borderColor: '#ef4444', radius: 22,
+        map: '🌐 Cyber Tundra',
+        skillTitle: 'Hóa Đá Cổ Đại & Sinh Orc Con',
+        skillDesc: 'Chỉ xuất hiện sau 2 phút chơi (Tối đa 2 con/map). Khi sinh ra tự hóa thành tảng đá viền đỏ, mỗi 5s sinh ra 3 Orc nhỏ bám vào Orc khác để buff (Viền xanh: Tốc độ, Viền đỏ: Máu, Viền cam: Sát thương). Khi số Orc được buff > 10 hoặc không còn Orc khác để buff, Orc nhỏ sẽ lao đến người chơi gây sát thương rồi tự diệt.'
+    },
+    {
+        type: 'ICE_GIANT',
+        name: 'Khổng Lồ Băng Tinh',
+        hp: 7, damage: 1, speed: 0.5,
+        color: '#c7d2fe', borderColor: '#38bdf8', radius: 26,
+        map: '❄️ Đầm Lầy Tuyết',
+        skillTitle: 'Dấu Băng Giá',
+        skillDesc: 'Mỗi khi dính đạn sẽ làm rơi vãi các mảng băng. Người chơi giẫm vào sẽ bị giảm 60% tốc độ chạy.'
+    },
+    {
+        type: 'BLIZZARD_MAGE',
+        name: 'Pháp Sư Bão Tuyết',
+        hp: 2, damage: 1, speed: 1.0,
+        color: '#99f6e4', borderColor: '#0d9488', radius: 13,
+        map: '❄️ Đầm Lầy Tuyết',
+        skillTitle: 'Lốc Xoáy Băng',
+        skillDesc: 'Cầm trượng băng bắn lốc xoáy. Trúng đạn sẽ bị đảo ngược hướng di chuyển & giảm tốc bắn.'
+    },
+    {
+        type: 'SNOW_ORC_BOSS',
+        name: 'Trùm Đầm Lầy Tuyết',
+        hp: 15, damage: 2, speed: 1.0,
+        color: '#06b6d4', borderColor: '#ffffff', radius: 28,
+        map: '❄️ Đầm Lầy Tuyết',
+        skillTitle: 'Cầu Tuyết Bay & Triệu Hồi Orc Con',
+        skillDesc: 'Sở hữu 3 cục tuyết xoay quanh bảo vệ. Mỗi 2s sinh 1 Orc con (tối đa 7 con). Orc con khi gục biến thành vũng tuyết hồi sinh sau 0.75s nếu Trùm chưa bị hạ gục!'
+    },
+];
+
+const gridContainer = document.getElementById('orcGrid');
+
+ORCS_DATA.forEach((orc, index) => {
+    const card = document.createElement('div');
+    card.className = 'orc-card';
+    
+    card.innerHTML = `
+        <div class="canvas-wrapper">
+            <canvas id="orcCanvas_${index}" width="120" height="120"></canvas>
+        </div>
+        <div class="orc-name">${orc.name}</div>
+        <div class="orc-stats">
+            <div class="stat-item">
+                <span><i class="fa-solid fa-heart" style="color: #ef4444;"></i> Máu:</span>
+                <span class="stat-val">${orc.hp} HP</span>
+            </div>
+            <div class="stat-item">
+                <span><i class="fa-solid fa-burst" style="color: #f59e0b;"></i> Sát thương:</span>
+                <span class="stat-val">${orc.damage}</span>
+            </div>
+            <div class="stat-item">
+                <span><i class="fa-solid fa-gauge-high" style="color: #38bdf8;"></i> Tốc độ:</span>
+                <span class="stat-val">${orc.speed}</span>
+            </div>
+        </div>
+
+        <div class="skill-overlay">
+            <div class="skill-title"><i class="fa-solid fa-wand-magic-sparkles"></i> ${orc.skillTitle}</div>
+            <div class="skill-desc">${orc.skillDesc}</div>
+            <div><span class="map-badge">${orc.map}</span></div>
+        </div>
+    `;
+
+    gridContainer.appendChild(card);
+});
+
+const comingSoonCard = document.createElement('div');
+comingSoonCard.className = 'orc-card coming-soon';
+comingSoonCard.innerHTML = `
+    <i class="fa-solid fa-lock coming-soon-icon"></i>
+    <div class="coming-soon-text">COMING SOON</div>
+    <div class="coming-soon-sub">Quái vật mới sẽ sớm xuất hiện!</div>
+`;
+gridContainer.appendChild(comingSoonCard);
+
+const animatedCanvases = [];
+
+ORCS_DATA.forEach((orc, index) => {
+    const canvas = document.getElementById(`orcCanvas_${index}`);
+    const ctx = canvas.getContext('2d');
+    animatedCanvases.push({
+        ctx: ctx,
+        width: canvas.width,
+        height: canvas.height,
+        orc: orc,
+        angle: 0,
+        spawnTime: Date.now()
+    });
+});
+
+function animateCollection() {
+    const now = Date.now();
+
+    animatedCanvases.forEach(item => {
+        const { ctx, width, height, orc, spawnTime } = item;
+        item.angle += 0.03;
+
+        ctx.clearRect(0, 0, width, height);
+
+        let centerX = width / 2;
+        let centerY = height / 2;
+
+        if (orc.type === 'SYSTEM_GLITCH_ORC') {
+            if (Math.random() < 0.25) { 
+                centerX += (Math.random() * 8 - 4);
+                centerY += (Math.random() * 8 - 4);
+            }
+        }
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = orc.color;
+
+        if (orc.type === 'MUMMY_ORC') {
+            const isCorpseForm = Math.floor((now - spawnTime) / 3000) % 2 === 1;
+            if (isCorpseForm) {
+                // Vẽ đống giấy gục ngã (Corpse Form)
+                ctx.save();
+                ctx.fillStyle = '#fef3c7';
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(-4, 2, 10, 5, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(4, -2, 8, 4, 0.3, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Thanh HP giả lập của đống giấy (3 HP)
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.fillRect(-12, -14, 24, 4);
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(-12, -14, 24, 4);
+
+                ctx.restore();
+                ctx.restore();
+                return;
+            }
+        }
+
+        if (orc.type === 'SPLIT') {
+            const isSplitForm = Math.floor((now - spawnTime) / 5000) % 2 === 1;
+            if (isSplitForm) {
+                const childRadius = 9; 
+                const offsets = [-14, 14];
+                offsets.forEach(offX => {
+                    ctx.save();
+                    ctx.translate(offX, 0);
+                    ctx.rotate(item.angle);
+                    
+                    ctx.beginPath();
+                    ctx.arc(0, 0, childRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f472b6';
+                    ctx.strokeStyle = '#9d174d';
+                    ctx.lineWidth = 2;
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(2, -2, 1.5, 0, Math.PI * 2);
+                    ctx.arc(2, 2, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                });
+
+                ctx.restore();
+                return;
+            }
+        }
+
+        if (orc.type === 'SHADOW') {
+            const shadowAngles = [item.angle + 1.6, item.angle - 2.2];
+            shadowAngles.forEach((ang, i) => {
+                let distOffset = 24 + (i * 4);
+                let sx = Math.cos(ang) * distOffset;
+                let sy = Math.sin(ang) * distOffset;
+                ctx.beginPath();
+                ctx.arc(sx, sy, orc.radius, 0, Math.PI * 2);
+                let alpha = 0.3 + (Math.sin(now * 0.005 + i) * 0.15);
+                ctx.fillStyle = `rgba(75, 85, 99, ${alpha})`;
+                ctx.fill();
+                ctx.strokeStyle = `rgba(31, 41, 55, ${alpha + 0.2})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+        }
+
+        if (orc.type === 'BUSH_AMBUSHER') {
+            const isBushForm = Math.floor((now - spawnTime) / 5000) % 2 === 1;
+            if (isBushForm) {
+                ctx.beginPath();
+                ctx.arc(0, 0, orc.radius + 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#22c55e';
+                ctx.fill();
+                ctx.strokeStyle = '#15803d';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+        }
+
+        if (orc.type === 'BURROWER') {
+            const isBurrowedForm = Math.floor((now - spawnTime) / 5000) % 2 === 1;
+            if (isBurrowedForm) {
+                let rippleTimer = (now * 0.005);
+                ctx.beginPath();
+                ctx.arc(0, 0, orc.radius + Math.sin(rippleTimer) * 4, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(154, 99, 18, 0.4)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(69, 26, 3, 0.6)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+        }
+
+        if (orc.type === 'VAMPIRE_ORC') {
+            const isBatForm = Math.floor((now - spawnTime) / 5000) % 2 === 1;
+            if (isBatForm) {
+                ctx.rotate(item.angle);
+                ctx.beginPath();
+                ctx.arc(0, 0, orc.radius * 0.6, 0, Math.PI * 2);
+                ctx.fillStyle = '#7f1d1d'; ctx.fill();
+                ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.5; ctx.stroke();
+                
+                let wingFlap = Math.sin(now * 0.015) * 5;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-18, -6 + wingFlap); ctx.lineTo(-10, 6);
+                ctx.moveTo(0, 0);
+                ctx.lineTo(18, -6 + wingFlap); ctx.lineTo(10, 6);
+                ctx.fillStyle = '#000000'; ctx.fill();
+
+                ctx.restore();
+                return;
+            }
+        }
+
+        if (orc.type === 'SPACE_MANIPULATOR') {
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#a855f7';
+            ctx.beginPath();
+            ctx.arc(0, 0, orc.radius + 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(107, 33, 168, 0.25)';
+            ctx.fill();
+        }
+
+        if (orc.type === 'ROLLING_BOULDER') {
+            ctx.beginPath();
+            ctx.arc(0, 0, orc.radius + 6, 0, Math.PI * 2);
+            ctx.strokeStyle = '#6b7280';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // TIA SẾT CHO ELECTRIC_ORC
+        if (orc.type === 'ELECTRIC_ORC') {
+            ctx.save();
+            for (let i = 0; i < 4; i++) {
+                let sparkAngle = item.angle + (i * Math.PI / 2) + Math.sin(now * 0.01 + i);
+                let startDist = orc.radius;
+                let endDist = orc.radius + 8 + Math.random() * 6;
+                let x1 = Math.cos(sparkAngle) * startDist;
+                let y1 = Math.sin(sparkAngle) * startDist;
+                let x2 = Math.cos(sparkAngle) * endDist + (Math.random() * 4 - 2);
+                let y2 = Math.sin(sparkAngle) * endDist + (Math.random() * 4 - 2);
+
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo((x1 + x2) / 2 + (Math.random() * 4 - 2), (y1 + y2) / 2 + (Math.random() * 4 - 2));
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#fef08a';
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        ctx.rotate(item.angle);
+
+        // BOM CHO TIME_BOMBER_ORC
+        if (orc.type === 'TIME_BOMBER_ORC') {
+            [-1, 1].forEach(dir => {
+                let bombY = dir * (orc.radius + 2);
+                
+                // Thân bom (Màu Xám)
+                ctx.beginPath();
+                ctx.arc(0, bombY, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#475569';
+                ctx.fill();
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Dải quấn trang trí (Màu Đỏ)
+                ctx.beginPath();
+                ctx.arc(0, bombY, 8, -Math.PI / 3, Math.PI / 3);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // Ngòi nổ & Lửa cháy (Màu Cam)
+                ctx.beginPath();
+                ctx.moveTo(0, bombY - 8 * dir);
+                ctx.lineTo(2 * dir, bombY - 12 * dir);
+                ctx.strokeStyle = '#f97316';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(2 * dir, bombY - 13 * dir, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#facc15';
+                ctx.fill();
+            });
+        }
+
+        if (orc.type === 'CRYSTAL_POISON_ORC') {
+            ctx.save();
+            ctx.fillStyle = '#06b6d4';
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 1.5;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#06b6d4';
+
+            let backX = -Math.cos(item.angle) * (orc.radius + 3);
+            let backY = -Math.sin(item.angle) * (orc.radius + 3);
+
+            ctx.beginPath();
+            ctx.moveTo(backX, backY - 8);
+            ctx.lineTo(backX + 6, backY);
+            ctx.lineTo(backX, backY + 8);
+            ctx.lineTo(backX - 6, backY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        if (orc.type === 'ASHE_SHIELD') {
+            ctx.fillStyle = '#1f2937'; 
+            ctx.fillRect(10, -14, 6, 28);  
+            ctx.fillStyle = '#ef4444'; 
+            ctx.fillRect(14, -6, 2, 12);   
+        }
+
+        if (orc.type === 'HELLFIRE_BOMBER') {
+            ctx.fillStyle = '#b91c1c'; ctx.fillRect(-22, -8, 10, 16); 
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(-24, -4, 2, 8);   
+        }
+
+        if (orc.type === 'BLIZZARD_MAGE') {
+            ctx.save();
+            ctx.fillStyle = '#14b8a6';
+            ctx.fillRect(8, -14, 4, 20);
+            ctx.beginPath();
+            ctx.arc(10, -16, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#99f6e4'; ctx.fill();
+            ctx.restore();
+        }
+
+        if (orc.type === 'DRONE_MASTER_ORC') {
+            for (let i = 0; i < 2; i++) {
+                let droneAngle = item.angle * 1.5 + (i * Math.PI);
+                let dx = Math.cos(droneAngle) * 32;
+                let dy = Math.sin(droneAngle) * 32;
+                ctx.beginPath();
+                ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#06b6d4';
+                ctx.fill();
+            }
+        }
+
+        if (orc.type === 'SANDSTORM_CAVALRY') {
+            ctx.beginPath();
+            ctx.arc(0, 0, 32, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        if (orc.type === 'CRYSTAL_ARMOR_ORC') {
+            ctx.save();
+            ctx.fillStyle = '#818cf8';
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 1.5;
+            const crystalAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+            crystalAngles.forEach(ang => {
+                let cx = Math.cos(ang) * (orc.radius + 2);
+                let cy = Math.sin(ang) * (orc.radius + 2);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - 5);
+                ctx.lineTo(cx + 4, cy);
+                ctx.lineTo(cx, cy + 5);
+                ctx.lineTo(cx - 4, cy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            ctx.beginPath();
+            ctx.arc(0, 0, orc.radius + 8, 0, Math.PI * 2);
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#00f0ff';
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Vẽ 2 sừng XÒE RỘNG SANG 2 BÊN (Tách xa nhau) cho HELL_DRAINER
+        if (orc.type === 'HELL_DRAINER') {
+            ctx.save();
+            ctx.fillStyle = '#f97316';
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 2;
+            
+            // Sừng trái (Gốc cắm rộng -13, Đỉnh xòe tận -30)
+            ctx.beginPath();
+            ctx.moveTo(-13, -8);
+            ctx.quadraticCurveTo(-34, -22, -30, -32);
+            ctx.quadraticCurveTo(-14, -24, -6, -14);
+            ctx.fill(); 
+            ctx.stroke();
+
+            // Sừng phải (Gốc cắm rộng 13, Đỉnh xòe tận 30)
+            ctx.beginPath();
+            ctx.moveTo(13, -8);
+            ctx.quadraticCurveTo(34, -22, 30, -32);
+            ctx.quadraticCurveTo(14, -24, 6, -14);
+            ctx.fill(); 
+            ctx.stroke();
+            ctx.restore();
+        }
+        
+        // --- VẼ ĐÔI CÁNH DƠI CHO CHARGER_ORC TRONG COLLECTION ---
+        if (orc.type === 'CHARGER_ORC') {
+            ctx.save();
+            // Xoay cánh theo góc xoay chung của thẻ Preview
+            ctx.fillStyle = '#111111';   // Thân cánh dơi màu đen
+            ctx.strokeStyle = '#ef4444'; // Viền cánh màu đỏ
+            ctx.lineWidth = 1.5;
+
+            // 1. Cánh dơi bên trái
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(-15, -25, -28, -15);
+            ctx.quadraticCurveTo(-18, -5, -8, -5);
+            ctx.fill(); 
+            ctx.stroke();
+
+            // 2. Cánh dơi bên phải
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(-15, 25, -28, 15);
+            ctx.quadraticCurveTo(-18, 5, -8, 5);
+            ctx.fill(); 
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // --- VẼ HIỆU ỨNG VÙNG HÌNH NÓN XÁM VÀ VIỀN LED RGB CHO CYBER_SCREAMER ---
+        if (orc.type === 'CYBER_SCREAMER') {
+            ctx.save();
+
+            // 1. Vẽ vùng hình nón sóng âm xám nhấp nháy phát ra từ Orc
+            let isScreamForm = Math.floor((now - spawnTime) / 1500) % 2 === 0;
+            if (isScreamForm) {
+                let coneAngle = Math.PI / 3; // Góc 60 độ
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, 45, -coneAngle / 2, coneAngle / 2);
+                ctx.closePath();
+
+                let screamGrad = ctx.createRadialGradient(0, 0, 5, 0, 0, 45);
+                screamGrad.addColorStop(0, 'rgba(156, 163, 175, 0.7)'); // Xám sáng
+                screamGrad.addColorStop(1, 'rgba(75, 85, 99, 0.05)');   // Xám mờ
+
+                ctx.fillStyle = screamGrad;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(209, 213, 219, 0.5)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // 2. Vẽ viền LED RGB phát sáng xoay màu liên tục xung quanh
+            let hue = (now / 5) % 360;
+            ctx.beginPath();
+            ctx.arc(0, 0, orc.radius + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+            ctx.stroke();
+
+            // 3. Vẽ Micro cầm trên tay
+            let micX = Math.cos(0.5) * (orc.radius + 4);
+            let micY = Math.sin(0.5) * (orc.radius + 4);
+
+            // Thân micro
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(micX, micY);
+            ctx.strokeStyle = '#4b5563';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Đầu micro tròn
+            ctx.beginPath();
+            ctx.arc(micX, micY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#9ca3af';
+            ctx.fill();
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, orc.radius, 0, Math.PI * 2);
+        ctx.fillStyle = orc.color;
+        ctx.strokeStyle = orc.borderColor;
+        ctx.lineWidth = (orc.radius > 20) ? 4 : 2.5;
+        ctx.fill();
+        ctx.stroke();
+
+        // Mắt Orc
+        const eyeOffset = Math.max(4, orc.radius * 0.4);
+        // Thân Orc chính
+        ctx.beginPath();
+        ctx.arc(0, 0, orc.radius, 0, Math.PI * 2);
+        ctx.fillStyle = orc.color;
+        ctx.strokeStyle = orc.borderColor;
+        ctx.lineWidth = (orc.radius > 20) ? 4 : 2.5;
+        ctx.fill();
+        ctx.stroke();
+
+        // Mắt Orc
+        if (orc.type === 'HELL_DRAINER') {
+            // Mắt riêng cho HELL_DRAINER: Đổi hướng nhìn thẳng lên trên, gần cặp sừng
+            ctx.fillStyle = '#ffffff'; // Hoặc đổi sang '#facc15' (mắt vàng) / '#ef4444' (mắt đỏ) nếu thích
+            ctx.beginPath();
+            ctx.arc(-4, -1, 2.5, 0, Math.PI * 2); // Mắt trái (x=-5, y=-6)
+            ctx.arc(4, -1, 2.5, 0, Math.PI * 2);  // Mắt phải (x=5, y=-6)
+            ctx.fill();
+        } else {
+            // Mắt chuẩn cho các Orc khác
+            const eyeOffset = Math.max(4, orc.radius * 0.4);
+            const eyeX1 = Math.cos(-0.4) * eyeOffset;
+            const eyeY1 = Math.sin(-0.4) * eyeOffset;
+            const eyeX2 = Math.cos(0.4) * eyeOffset;
+            const eyeY2 = Math.sin(0.4) * eyeOffset;
+
+            if (orc.type === 'MUMMY_ORC') {
+                ctx.fillStyle = '#ef4444';
+            } else {
+                ctx.fillStyle = '#ffffff';
+            }
+
+            ctx.beginPath();
+            ctx.arc(eyeX1, eyeY1, 2.5, 0, Math.PI * 2);
+            ctx.arc(eyeX2, eyeY2, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        if (orc.type === 'DEVOURER_ORC') {
+            ctx.beginPath();
+            ctx.arc(6, 0, 6, -Math.PI / 2, Math.PI / 2, false);
+            ctx.fillStyle = '#000000';
+            ctx.fill();
+        }
+
+        // NẤM MỌC CHỈA RA CHO POISON_MUSHROOM_ORC (COLLECTION)
+        if (orc.type === 'POISON_MUSHROOM_ORC') {
+            ctx.save();
+            const mushroomAngles = [-0.8, 0, 0.8];
+            mushroomAngles.forEach(ang => {
+                let mx = Math.cos(ang) * (orc.radius + 3);
+                let my = Math.sin(ang) * (orc.radius + 3);
+                
+                // Mũ nấm đỏ chấm bi
+                ctx.beginPath();
+                ctx.arc(mx, my, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+                ctx.strokeStyle = '#991b1b';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Chấm bi màu trắng
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(mx - 1.5, my - 1.5, 1, 0, Math.PI * 2);
+                ctx.arc(mx + 1.5, my + 1, 1, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        // HIỆU ỨNG VẼ ANIMATION CHO SNOW_ORC_BOSS TRONG COLLECTION
+        if (orc.type === 'SNOW_ORC_BOSS') {
+            const phase = Math.floor((now - spawnTime) / 3000) % 2;
+
+            if (phase === 0) {
+                // TRẠNG THÁI 1: ORC BOSS CHÍNH VỚI 3 CỤC TUYẾT XOAY QUANH
+                ctx.save();
+                let orbitAngle = now * 0.003;
+                for (let i = 0; i < 3; i++) {
+                    let angle = orbitAngle + (i * Math.PI * 2 / 3);
+                    let snowX = Math.cos(angle) * (orc.radius + 14);
+                    let snowY = Math.sin(angle) * (orc.radius + 14);
+
+                    ctx.beginPath();
+                    ctx.arc(snowX, snowY, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#06b6d4';
+                    ctx.fill();
+                }
+                ctx.restore();
+            } else {
+                // TRẠNG THÁI 2: MÔ PHỎNG VẼ ORC CON LẠI GẦN VŨNG TUYẾT RE-SPAWN
+                ctx.save();
+                
+                // 1. Orc con nhỏ (Tuyết)
+                ctx.beginPath();
+                ctx.arc(-18, 0, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#a5f3fc';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.fill();
+                ctx.stroke();
+
+                // Mắt Orc con
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(-20, -2, 1.2, 0, Math.PI * 2);
+                ctx.arc(-16, -2, 1.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 2. Vũng tuyết hồi sinh
+                ctx.beginPath();
+                ctx.ellipse(18, 0, 14, 7, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.8)';
+                ctx.fill();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.restore();
+                ctx.restore();
+                return; // Kết thúc không cần vẽ thân Boss ở Phase này
+            }
+        }
+
+        // VẼ QUYỀN TRƯỢNG VÀ HÀO QUANG CHO DAZZLING_ORC TRONG COLLECTION
+        if (orc.type === 'DAZZLING_ORC') {
+            ctx.save();
+            // 1. Hào quang tỏa sáng xung quanh
+            ctx.beginPath();
+            ctx.arc(0, 0, orc.radius + 6, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 2. Quyền trượng cầm trên tay
+            let staffAngle = item.angle + Math.PI / 4;
+            let staffX = Math.cos(staffAngle) * (orc.radius + 2);
+            let staffY = Math.sin(staffAngle) * (orc.radius + 2);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(staffX + Math.cos(staffAngle) * 10, staffY + Math.sin(staffAngle) * 10);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Viên ngọc tỏa sáng trên đầu trượng
+            ctx.beginPath();
+            ctx.arc(staffX + Math.cos(staffAngle) * 10, staffY + Math.sin(staffAngle) * 10, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#fbbf24';
+            ctx.restore();
+        }
+
+        // --- XỬ LÝ VẼ 3 TRẠNG THÁI CHO ROCK_MOTHER_ORC (ORC ĐÁ CỔ ĐẠI) ---
+        if (orc.type === 'ROCK_MOTHER_ORC') {
+            // Chu kỳ 9 giây chuyển đổi giữa 3 trạng thái
+            const phase = Math.floor((now - spawnTime) / 3000) % 3;
+
+            if (phase === 0) {
+                // TRẠNG THÁI 1: ORC LÚC BÌNH THƯỜNG
+                ctx.rotate(item.angle);
+                
+                // Thân Orc xám đậm viền đỏ
+                ctx.beginPath();
+                ctx.arc(0, 0, orc.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#374151';
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.fill();
+                ctx.stroke();
+
+                // Mắt đỏ rực
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(-8, -4, 3, 0, Math.PI * 2);
+                ctx.arc(8, -4, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Các tinh thể Cyan neon nhỏ trên thân
+                ctx.fillStyle = '#06b6d4';
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#06b6d4';
+                const crystals = [{x: -12, y: 6}, {x: 10, y: 8}, {x: 0, y: -12}];
+                crystals.forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+                return;
+            } 
+            else if (phase === 1) {
+                // TRẠNG THÁI 2: LÚC HÓA ĐÁ (Tảng đá đa giác viền đỏ + Cục đá Cyan Neon)
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(0, -orc.radius);
+                ctx.lineTo(orc.radius, -10);
+                ctx.lineTo(orc.radius - 5, orc.radius);
+                ctx.lineTo(-orc.radius + 5, orc.radius);
+                ctx.lineTo(-orc.radius, -5);
+                ctx.closePath();
+
+                ctx.fillStyle = '#4b5563';
+                ctx.fill();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+
+                // Các khối đá/tinh thể Cyan Neon phát sáng nhấp nháy
+                ctx.fillStyle = '#06b6d4';
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#22d3ee';
+                const stoneCrystals = [{x: -8, y: -6}, {x: 6, y: -2}, {x: -2, y: 8}];
+                stoneCrystals.forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+                ctx.restore();
+                return;
+            } 
+            else if (phase === 2) {
+                // TRẠNG THÁI 3: 3 CON QUÁI CON (VIỀN XANH LÁ, VIỀN ĐỎ, VIỀN CAM)
+                const miniRadius = 8;
+                const miniPositions = [
+                    { x: -22, y: 0, color: '#22c55e', label: 'TỐC ĐỘ' }, // Viền Xanh Lá
+                    { x: 0, y: 0, color: '#ef4444', label: 'MÁU' },     // Viền Đỏ
+                    { x: 22, y: 0, color: '#f97316', label: 'ST' }      // Viền Cam
+                ];
+
+                miniPositions.forEach(mini => {
+                    ctx.save();
+                    ctx.translate(mini.x, mini.y);
+                    ctx.rotate(item.angle);
+
+                    // Thân Orc xám nhỏ
+                    ctx.beginPath();
+                    ctx.arc(0, 0, miniRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#6b7280';
+                    ctx.strokeStyle = mini.color; // Màu viền tương ứng loại Buff
+                    ctx.lineWidth = 2.5;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = mini.color;
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Mắt nhỏ màu trắng
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-2.5, -2, 1.2, 0, Math.PI * 2);
+                    ctx.arc(2.5, -2, 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                });
+
+                ctx.restore();
+                return;
+            }
+        }
+
+        ctx.restore();
+    });
+
+    requestAnimationFrame(animateCollection);
+}
+
+animateCollection();
+</script>
+</body>
+</html>
