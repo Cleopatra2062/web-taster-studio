@@ -28,6 +28,13 @@
 
     #authOverlay,
     #mainMenuOverlay,
+    #multiHubModal,
+    #createRoomModal,
+    #joinRoomModal,
+    #mpWaitingRoomModal,
+    #mpLoadoutModal,
+    #mpRoundEndModal,
+    #mpSummaryModal,
     #loadoutModal,
     #settingsModal,
     #controlsModal,
@@ -464,6 +471,21 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MULTIPLAYER BATTLE HUD                                    -->
+  <!-- ========================================================= -->
+  <div id="mpHudOverlay" class="hidden fixed inset-0 pointer-events-none z-20">
+    <div class="absolute top-4 left-1/2 -translate-x-1/2 text-center">
+      <div id="mpHudRound" class="font-tactical text-[10px] font-bold tracking-widest text-emerald-300 uppercase">ROUND 1</div>
+      <div id="mpHudTimer" class="font-tactical font-extrabold text-3xl text-white drop-shadow-[0_0_12px_rgba(34,197,94,0.5)]">05:00</div>
+      <div class="w-44 h-1.5 mx-auto mt-1 rounded-full bg-slate-800 overflow-hidden">
+        <div id="mpHudTimerBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400" style="width:100%"></div>
+      </div>
+      <div id="mpHudAlive" class="font-tactical text-[10px] font-bold text-slate-300">3 XE CÒN SỐNG</div>
+    </div>
+    <div id="mpHudPlayersLayer" class="absolute inset-0"></div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MAIN MENU OVERLAY                                         -->
   <!-- ========================================================= -->
 <div id="mainMenuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
@@ -493,8 +515,8 @@
       </div>
 
       <div class="flex flex-col gap-2.5 max-w-sm mx-auto">
-        <button id="storyBtn" data-nav="menu" class="relative w-full py-3 px-6 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 active:scale-95 border border-purple-400/60 text-purple-300 font-tactical font-extrabold text-base tracking-wider transition cursor-pointer shadow-[0_0_15px_rgba(168,85,247,0.25)]">
-          📖 STORY MODE
+        <button id="multiBtn" data-nav="menu" class="relative w-full py-3 px-6 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 active:scale-95 border border-purple-400/60 text-purple-300 font-tactical font-extrabold text-base tracking-wider transition cursor-pointer shadow-[0_0_15px_rgba(168,85,247,0.25)]">
+          🎮 MULTI MODE
         </button>
         <button id="startBtn" data-nav="menu" class="relative btn-start-glow w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-tactical font-extrabold text-lg tracking-wider transition cursor-pointer">
           ▶ WAVE MODE
@@ -519,6 +541,303 @@
       <div id="menuNavFooter" class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-center gap-4 text-xs font-tactical text-slate-400">
         <span><span class="ps-btn">D-Pad / Analog</span> Di chuyển</span>
         <span><span class="ps-btn">✕</span> Xác nhận</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTI MODE HUB (CREATE / JOIN)                            -->
+  <!-- ========================================================= -->
+  <div id="multiHubModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-fuchsia-500/40 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-fuchsia-500 via-purple-400 to-sky-400"></div>
+
+      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-fuchsia-400">CHIẾN TRƯỜNG NHIỀU NGƯỜI CHƠI</span>
+          <h2 class="font-tactical font-extrabold text-2xl text-white">🎮 MULTI MODE</h2>
+        </div>
+        <button id="closeMultiHubBtn" data-nav="multi-hub" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button id="openCreateRoomBtn" data-nav="multi-hub" type="button" class="group relative w-full py-4 px-5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.98] border border-emerald-400/60 text-left transition cursor-pointer shadow-[0_0_15px_rgba(34,197,94,0.15)]">
+          <span class="block font-tactical font-extrabold text-lg text-emerald-300">➕ CREATE ROOM</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">Tạo phòng mới và mời người chơi</span>
+        </button>
+        <button id="openJoinRoomBtn" data-nav="multi-hub" type="button" class="group relative w-full py-4 px-5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-[0.98] border border-sky-400/60 text-left transition cursor-pointer shadow-[0_0_15px_rgba(56,189,248,0.15)]">
+          <span class="block font-tactical font-extrabold text-lg text-sky-300">🔍 JOIN ROOM</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">Tham gia phòng Public đang mở</span>
+        </button>
+        <button id="backFromMultiHubBtn" data-nav="multi-hub" type="button" class="w-full py-2.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-tactical font-bold text-sm transition cursor-pointer">
+          ← BACK
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-center gap-3 text-[11px] font-tactical text-slate-400">
+        <span><span class="ps-btn">↑/↓</span> Chọn</span>
+        <span><span class="ps-btn">✕</span> Xác nhận</span>
+        <span><span class="ps-btn">○</span> Quay lại</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CREATE ROOM PANEL                                         -->
+  <!-- ========================================================= -->
+  <div id="createRoomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-5 sm:p-7 shadow-2xl border border-emerald-500/40 max-h-[94vh] overflow-y-auto relative">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-lime-400 to-fuchsia-500"></div>
+
+      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-emerald-400">SETUP PHÒNG ĐẤU</span>
+          <h2 class="font-tactical font-extrabold text-2xl text-white">➕ CREATE ROOM</h2>
+        </div>
+        <button id="closeCreateRoomBtn" data-nav="mp-create" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="mpRoomNameInput" class="font-tactical text-xs font-bold uppercase tracking-wider text-slate-300">Tên phòng <span class="text-rose-400">*</span></label>
+            <span id="mpRoomNameCounter" class="text-[10px] font-tactical text-slate-500">0/20</span>
+          </div>
+          <input id="mpRoomNameInput" data-nav="mp-create" type="text" maxlength="20" placeholder="Ví dụ: IRON ARENA"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="mpPlayersStepper" data-nav="mp-create" data-type="mp-stepper" data-target="maxPlayers" class="relative bg-slate-900/85 p-3.5 rounded-2xl border border-slate-700 transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-tactical font-bold text-xs text-emerald-300 uppercase">👥 Số người chơi</span>
+              <span class="text-[10px] font-tactical text-slate-500">2 – 5</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-mp-step="-1" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">◀</button>
+              <span id="mpPlayersValue" class="font-tactical font-extrabold text-2xl text-white">2</span>
+              <button type="button" data-mp-step="1" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">▶</button>
+            </div>
+          </div>
+
+          <div id="mpRoundsStepper" data-nav="mp-create" data-type="mp-stepper" data-target="rounds" class="relative bg-slate-900/85 p-3.5 rounded-2xl border border-slate-700 transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-tactical font-bold text-xs text-amber-300 uppercase">🔁 Số round</span>
+              <span class="text-[10px] font-tactical text-slate-500">1 – 10</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-mp-step="-1" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">◀</button>
+              <span id="mpRoundsValue" class="font-tactical font-extrabold text-2xl text-white">1</span>
+              <button type="button" data-mp-step="1" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/85 p-3.5 rounded-2xl border border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-tactical font-bold text-xs text-fuchsia-300 uppercase">🎮 Chế độ chơi</span>
+            <span class="text-[10px] font-tactical text-slate-500">Chọn 1</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="mpModePublicBtn" data-nav="mp-create" data-type="mp-mode" data-mp-mode="PUBLIC" type="button" class="py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer">🌐 PUBLIC</button>
+            <button id="mpModePrivateBtn" data-nav="mp-create" data-type="mp-mode" data-mp-mode="PRIVATE" type="button" class="py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer">🛋 PRIVATE</button>
+          </div>
+          <p id="mpModeDesc" class="text-[11px] text-slate-400 mt-2 leading-snug">Private: nhiều tay cầm trên cùng một tài khoản.</p>
+        </div>
+
+        <div id="mpPasswordRow" class="hidden bg-slate-900/85 p-3.5 rounded-2xl border border-slate-700">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="mpRoomPasswordInput" class="font-tactical font-bold text-xs text-sky-300 uppercase">🔒 Mật khẩu phòng</label>
+            <span id="mpPasswordCounter" class="text-[10px] font-tactical text-slate-500">0/15</span>
+          </div>
+          <input id="mpRoomPasswordInput" data-nav="mp-create" type="password" maxlength="15" placeholder="Để trống nếu không cần mật khẩu..."
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+          <p class="text-[10px] text-slate-500 mt-1">Chỉ hiện ở chế độ Public. Tối đa 15 ký tự, có thể để trống.</p>
+        </div>
+
+        <div id="mpControlRow" class="hidden bg-slate-900/85 p-3.5 rounded-2xl border border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-tactical font-bold text-xs text-amber-300 uppercase">🕹 Điều khiển</span>
+            <span class="text-[10px] font-tactical text-slate-500">Áp dụng cho cả phòng</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="mpControlNormalBtn" data-nav="mp-create" data-type="mp-control" data-mp-control="NORMAL" type="button" class="py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer">⚙ BÌNH THƯỜNG</button>
+            <button id="mpControlBabyBtn" data-nav="mp-create" data-type="mp-control" data-mp-control="BABY" type="button" class="py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer">🍼 BABY</button>
+          </div>
+        </div>
+
+        <div id="mpCreateAlert" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-800 flex flex-row items-stretch gap-3">
+        <button id="backFromCreateRoomBtn" data-nav="mp-create" type="button" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-tactical font-bold text-xs sm:text-sm cursor-pointer">← BACK</button>
+        <button id="mpCreateConfirmBtn" data-nav="mp-create" type="button" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-tactical font-extrabold text-xs sm:text-sm cursor-pointer shadow-[0_0_16px_rgba(34,197,94,0.35)]">✓ CREATE ROOM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JOIN ROOM PANEL                                           -->
+  <!-- ========================================================= -->
+  <div id="joinRoomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-5 sm:p-7 shadow-2xl border border-sky-500/40 max-h-[94vh] flex flex-col relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400"></div>
+
+      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-sky-400">DANH SÁCH PHÒNG PUBLIC</span>
+          <h2 class="font-tactical font-extrabold text-2xl text-white">🔍 JOIN ROOM</h2>
+        </div>
+        <button id="closeJoinRoomBtn" data-nav="mp-join" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="mb-3 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-[11px] font-tactical text-sky-200">
+        Chỉ hiển thị phòng Public. Phòng Private chơi chung máy không xuất hiện ở đây.
+      </div>
+
+      <div id="joinRoomAlert" class="hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+
+      <div id="joinRoomList" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[160px]"></div>
+
+      <div class="mt-3 px-2 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-[10px] font-tactical text-slate-500">
+        Dữ liệu mẫu cho UI. Phòng Public thật sẽ được kết nối ở giai đoạn netcode.
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+        <button id="backFromJoinRoomBtn" data-nav="mp-join" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-tactical font-bold text-xs sm:text-sm cursor-pointer">← BACK</button>
+        <span class="text-[10px] font-tactical text-slate-500">✕ để chọn • ○ để quay lại</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTIPLAYER WAITING ROOM                                  -->
+  <!-- ========================================================= -->
+  <div id="mpWaitingRoomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-6xl w-full rounded-3xl p-5 sm:p-7 shadow-2xl border border-emerald-500/40 max-h-[94vh] flex flex-col relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-fuchsia-400 to-sky-400"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-emerald-400">PHÒNG CHỜ ĐA NGƯỜI CHƠI</span>
+          <h2 id="mpWaitingRoomTitle" class="font-tactical font-extrabold text-2xl text-white">🎮 WAITING ROOM</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="mpWaitingModeBadge" class="px-2.5 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-500/40 text-[10px] font-tactical font-bold text-fuchsia-300">PRIVATE</span>
+          <span id="mpWaitingRoomMeta" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[10px] font-tactical font-bold text-slate-300">2 NGƯỜI • 1 ROUND</span>
+        </div>
+      </div>
+
+      <div id="mpWaitingAlert" class="hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+
+      <div id="mpWaitingPlayers" class="flex-1 flex flex-row gap-3 overflow-x-auto pb-2 items-stretch min-h-[260px]"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <button id="mpWaitingBackBtn" data-nav="mp-wait" type="button" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-tactical font-bold text-xs sm:text-sm cursor-pointer">← BACK</button>
+        <div class="text-center order-3 sm:order-2 w-full sm:w-auto">
+          <div id="mpWaitingReadyCount" class="font-tactical font-bold text-xs text-amber-300">0/2 NGƯỜI SẴN SÀNG</div>
+          <div class="text-[10px] font-tactical text-slate-500 mt-0.5">Mỗi người bấm ✕ để sẵn sàng • Host bấm OPTIONS để NEXT</div>
+        </div>
+        <button id="mpWaitingNextBtn" data-nav="mp-wait" type="button" class="order-2 sm:order-3 px-8 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500 text-slate-950 font-tactical font-extrabold text-sm cursor-pointer shadow-[0_0_16px_rgba(34,197,94,0.35)]">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTIPLAYER LOADOUT                                       -->
+  <!-- ========================================================= -->
+  <div id="mpLoadoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-[1500px] w-full rounded-3xl p-5 sm:p-7 shadow-2xl border border-amber-500/40 max-h-[94vh] flex flex-col relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-emerald-400 to-sky-400"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-amber-400">CHỌN TRANG BỊ CHO TỪNG NGƯỜI</span>
+          <h2 class="font-tactical font-extrabold text-2xl text-white">🛠 LOADOUT NHIỀU NGƯỜI</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="mpLoadoutModeBadge" class="px-2.5 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-500/40 text-[10px] font-tactical font-bold text-fuchsia-300">PRIVATE</span>
+          <span id="mpLoadoutLockCount" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[10px] font-tactical font-bold text-slate-300">0/2 ĐÃ XÁC NHẬN</span>
+        </div>
+      </div>
+
+      <div id="mpLoadoutAlert" class="hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+
+      <div id="mpLoadoutPlayers" class="flex-1 flex flex-row gap-3 overflow-x-auto pb-2 items-stretch"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <button id="mpLoadoutBackBtn" data-nav="mp-loadout" type="button" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-tactical font-bold text-xs sm:text-sm cursor-pointer">← BACK</button>
+        <div class="text-center order-3 sm:order-2 w-full sm:w-auto text-[10px] font-tactical text-slate-500">
+          P1: phím mũi tên / Enter • Host: G = START • Esc = BACK
+        </div>
+        <button id="mpLoadoutStartBtn" data-nav="mp-loadout" type="button" class="order-2 sm:order-3 px-8 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500 text-slate-950 font-tactical font-extrabold text-sm cursor-pointer shadow-[0_0_16px_rgba(34,197,94,0.35)]">START ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTIPLAYER ROUND END PANEL                               -->
+  <!-- ========================================================= -->
+  <div id="mpRoundEndModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-3xl w-full rounded-3xl p-5 sm:p-7 shadow-2xl border border-amber-500/40 max-h-[94vh] flex flex-col relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-rose-400 to-fuchsia-400"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-amber-400">KẾT THÚC VÒNG ĐẤU</span>
+          <h2 id="mpRoundEndTitle" class="font-tactical font-extrabold text-2xl text-white">🏁 KẾT THÚC ROUND 1</h2>
+        </div>
+        <span id="mpRoundEndModeBadge" class="px-2.5 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-500/40 text-[10px] font-tactical font-bold text-fuchsia-300">PRIVATE</span>
+      </div>
+
+      <div id="mpRoundEndWinner" class="mb-4 px-4 py-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-tactical font-extrabold text-center text-sm sm:text-base">
+        🏆 P1 CHIẾN THẮNG
+      </div>
+
+      <div class="flex-1 overflow-auto rounded-2xl border border-slate-800 bg-slate-900/85">
+        <table class="w-full text-left border-collapse font-tactical text-xs">
+          <thead>
+            <tr class="bg-slate-950/90 text-slate-400 border-b border-slate-800 uppercase text-[10px]">
+              <th class="py-2.5 px-3">Tên</th>
+              <th class="py-2.5 px-2 text-center">Trạng thái</th>
+              <th class="py-2.5 px-2 text-center text-amber-400">Điểm</th>
+              <th class="py-2.5 px-2 text-center text-emerald-400">Hạ gục</th>
+              <th class="py-2.5 px-2 text-center text-rose-400">Chết</th>
+              <th class="py-2.5 px-3 text-right text-sky-400">Damage</th>
+            </tr>
+          </thead>
+          <tbody id="mpRoundEndTableBody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-[10px] font-tactical text-slate-500">Điểm round: +5 / +3 / +2 / +1 • Người chết: 0</span>
+        <div class="flex items-center gap-2">
+          <button id="mpRoundEndExitBtn" data-nav="mp-round-end" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-tactical font-bold text-xs cursor-pointer">THOÁT</button>
+          <button id="mpRoundEndNextBtn" data-nav="mp-round-end" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-tactical font-extrabold text-sm cursor-pointer shadow-[0_0_16px_rgba(34,197,94,0.35)]">NEXT →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MULTIPLAYER FINAL SUMMARY                                 -->
+  <!-- ========================================================= -->
+  <div id="mpSummaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/92 backdrop-blur-md">
+    <div class="glass-panel max-w-3xl w-full rounded-3xl p-5 sm:p-7 shadow-2xl border border-yellow-500/40 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-400"></div>
+
+      <div class="text-center mb-5">
+        <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-yellow-400">TỔNG KẾT TRẬN ĐẤU</span>
+        <h2 class="font-tactical font-extrabold text-2xl sm:text-3xl text-white">🏆 BẢNG XẾP HẠNG CHUNG CUỘC</h2>
+        <p id="mpSummarySubtitle" class="text-[11px] font-tactical text-slate-400 mt-1">2 ROUND • 3 NGƯỜI CHƠI</p>
+      </div>
+
+      <div id="mpSummaryTop3" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="mpSummaryReplayBtn" data-nav="mp-summary" type="button" class="flex-1 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-tactical font-extrabold text-sm cursor-pointer">↻ CHƠI LẠI (LOADOUT)</button>
+        <button id="mpSummaryExitBtn" data-nav="mp-summary" type="button" class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-tactical font-bold text-sm cursor-pointer">⌂ THOÁT VỀ MENU</button>
       </div>
     </div>
   </div>
@@ -1163,6 +1482,14 @@
     const controlsModal = document.getElementById('controlsModal');
     const gameOverModal = document.getElementById('gameOverModal');
     const bigRadarOverlay = document.getElementById('bigRadarOverlay');
+    const multiHubModal = document.getElementById('multiHubModal');
+    const createRoomModal = document.getElementById('createRoomModal');
+    const joinRoomModal = document.getElementById('joinRoomModal');
+    const mpWaitingRoomModal = document.getElementById('mpWaitingRoomModal');
+    const mpLoadoutModal = document.getElementById('mpLoadoutModal');
+    const mpRoundEndModal = document.getElementById('mpRoundEndModal');
+    const mpSummaryModal = document.getElementById('mpSummaryModal');
+    const mpHudOverlay = document.getElementById('mpHudOverlay');
 
     const gamepadDot = document.getElementById('gamepadDot');
     const gamepadText = document.getElementById('gamepadText');
@@ -2507,6 +2834,27 @@
         const selector = authTab === 'LOGIN' ? '[data-nav="auth-login"]' : '[data-nav="auth-register"]';
         return Array.from(authOverlay.querySelectorAll(selector));
       }
+      if (!multiHubModal.classList.contains('hidden')) {
+        return Array.from(multiHubModal.querySelectorAll('[data-nav="multi-hub"]'));
+      }
+      if (!createRoomModal.classList.contains('hidden')) {
+        return Array.from(createRoomModal.querySelectorAll('[data-nav="mp-create"]')).filter(el => !el.closest('.hidden'));
+      }
+      if (!joinRoomModal.classList.contains('hidden')) {
+        return Array.from(joinRoomModal.querySelectorAll('[data-nav="mp-join"]')).filter(el => !el.closest('.hidden'));
+      }
+      if (!mpWaitingRoomModal.classList.contains('hidden')) {
+        return Array.from(mpWaitingRoomModal.querySelectorAll('[data-nav="mp-wait"]')).filter(el => !el.closest('.hidden'));
+      }
+      if (!mpLoadoutModal.classList.contains('hidden')) {
+        return Array.from(mpLoadoutModal.querySelectorAll('[data-nav="mp-loadout"]')).filter(el => !el.closest('.hidden'));
+      }
+      if (!mpRoundEndModal.classList.contains('hidden')) {
+        return Array.from(mpRoundEndModal.querySelectorAll('[data-nav="mp-round-end"]')).filter(el => !el.closest('.hidden'));
+      }
+      if (!mpSummaryModal.classList.contains('hidden')) {
+        return Array.from(mpSummaryModal.querySelectorAll('[data-nav="mp-summary"]')).filter(el => !el.closest('.hidden'));
+      }
       if (!leaderboardModal.classList.contains('hidden')) {
         return Array.from(leaderboardModal.querySelectorAll('[data-nav="leaderboard"]'));
       }
@@ -2648,6 +2996,8 @@
           cb.dispatchEvent(new Event('change'));
           sfx.uiConfirm();
         }
+      } else if (type === 'mp-stepper') {
+        stepMpCreateField(activeEl.dataset.target, dir);
       }
     }
 
@@ -2697,6 +3047,10 @@
         }
         return;
       }
+      if (type === 'mp-stepper') {
+        stepMpCreateField(activeEl.dataset.target, 1);
+        return;
+      }
       if (type === 'slider' && activeEl.dataset.target === 'rumbleSlider') {
         sfx.shoot('NORMAL');
         triggerRumble(320, 0.85, 1.0, 3);
@@ -2708,6 +3062,43 @@
     }
 
     function handleUIBackButton() {
+      if (!mpSummaryModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        exitMpToMenu();
+        return true;
+      }
+      if (!mpRoundEndModal.classList.contains('hidden')) {
+        return true; // Panel kết thúc round chỉ đi tiếp bằng NEXT
+      }
+      if (!mpLoadoutModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        backToWaitingRoom();
+        return true;
+      }
+      if (!mpWaitingRoomModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        backFromWaitingRoom();
+        return true;
+      }
+      if (!createRoomModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        closeCreateRoom();
+        return true;
+      }
+      if (!joinRoomModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        if (mp.joinPromptRoomId) {
+          cancelJoinRoomPassword();
+        } else {
+          closeJoinRoom();
+        }
+        return true;
+      }
+      if (!multiHubModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        closeMultiHub();
+        return true;
+      }
       if (!leaderboardModal.classList.contains('hidden')) {
         sfx.uiTick();
         leaderboardModal.classList.add('hidden');
@@ -2745,6 +3136,816 @@
         return true;
       }
       return false;
+    }
+
+    // --- MULTI MODE UI (M1: HUB / CREATE ROOM / JOIN ROOM) ---
+    const mp = {
+      mode: 'PRIVATE',
+      room: null,
+      phase: 'HUB',
+      hostSlot: 0,
+      players: [],
+      publicRooms: [
+        { id: 'demo-1', name: 'IRON ARENA', password: '', controlMode: 'NORMAL', players: 3, maxPlayers: 5, status: 'WAITING', demo: true },
+        { id: 'demo-2', name: 'BABY TANK CLUB', password: '123', controlMode: 'BABY', players: 2, maxPlayers: 4, status: 'WAITING', demo: true },
+        { id: 'demo-3', name: 'RANKED ROOM', password: '', controlMode: 'NORMAL', players: 5, maxPlayers: 5, status: 'PLAYING', demo: true }
+      ],
+      joinPromptRoomId: null
+    };
+
+    const mpCreateDraft = {
+      name: '',
+      maxPlayers: 2,
+      rounds: 1,
+      mode: 'PRIVATE',
+      password: '',
+      controlMode: 'NORMAL'
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function openMultiHub() {
+      if (!currentUser) {
+        authOverlay.classList.remove('hidden');
+        mainMenuOverlay.classList.add('hidden');
+        gameState = 'AUTH';
+        showAuthAlert('⚠️ Vui lòng đăng nhập tài khoản trước khi vào Multi Mode.', true);
+        return;
+      }
+      multiHubModal.classList.remove('hidden');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function closeMultiHub() {
+      multiHubModal.classList.add('hidden');
+      if (mainMenuOverlay.classList.contains('hidden')) mainMenuOverlay.classList.remove('hidden');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function openCreateRoom() {
+      multiHubModal.classList.add('hidden');
+      createRoomModal.classList.remove('hidden');
+      if (!mpCreateDraft.name) {
+        mpCreateDraft.name = `PHÒNG CỦA ${(currentUser || 'P1').toUpperCase()}`.slice(0, 20);
+      }
+      document.getElementById('mpRoomNameInput').value = mpCreateDraft.name;
+      document.getElementById('mpRoomPasswordInput').value = mpCreateDraft.password;
+      hideMpCreateAlert();
+      updateCreateRoomUI();
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function closeCreateRoom(returnToHub = true) {
+      createRoomModal.classList.add('hidden');
+      if (returnToHub) multiHubModal.classList.remove('hidden');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function updateCreateRoomUI() {
+      document.getElementById('mpRoomNameCounter').textContent = `${mpCreateDraft.name.length}/20`;
+      document.getElementById('mpPasswordCounter').textContent = `${mpCreateDraft.password.length}/15`;
+      document.getElementById('mpPlayersValue').textContent = mpCreateDraft.maxPlayers;
+      document.getElementById('mpRoundsValue').textContent = mpCreateDraft.rounds;
+
+      const modeActive = 'bg-fuchsia-500 text-slate-950 border-fuchsia-400 shadow-[0_0_12px_rgba(217,70,239,0.45)]';
+      const modeIdle = 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
+      document.getElementById('mpModePublicBtn').className =
+        `py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer ${mpCreateDraft.mode === 'PUBLIC' ? modeActive : modeIdle}`;
+      document.getElementById('mpModePrivateBtn').className =
+        `py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer ${mpCreateDraft.mode === 'PRIVATE' ? modeActive : modeIdle}`;
+
+      const isPublic = mpCreateDraft.mode === 'PUBLIC';
+      document.getElementById('mpPasswordRow').classList.toggle('hidden', !isPublic);
+      document.getElementById('mpControlRow').classList.toggle('hidden', !isPublic);
+      document.getElementById('mpModeDesc').textContent = isPublic
+        ? 'Public: chơi giữa các tài khoản khác thiết bị. Có thể đặt mật khẩu và ép chế độ điều khiển.'
+        : 'Private: nhiều tay cầm trên cùng một tài khoản, chơi chung một màn hình.';
+
+      const ctrlActive = 'bg-amber-400 text-slate-950 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]';
+      const ctrlIdle = 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
+      document.getElementById('mpControlNormalBtn').className =
+        `py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer ${mpCreateDraft.controlMode === 'NORMAL' ? ctrlActive : ctrlIdle}`;
+      document.getElementById('mpControlBabyBtn').className =
+        `py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer ${mpCreateDraft.controlMode === 'BABY' ? ctrlActive : ctrlIdle}`;
+    }
+
+    function stepMpCreateField(field, dir) {
+      if (field === 'maxPlayers') {
+        mpCreateDraft.maxPlayers = clamp(mpCreateDraft.maxPlayers + dir, 2, 5);
+      } else if (field === 'rounds') {
+        mpCreateDraft.rounds = clamp(mpCreateDraft.rounds + dir, 1, 10);
+      } else {
+        return;
+      }
+      sfx.uiTick();
+      updateCreateRoomUI();
+    }
+
+    function setMpCreateMode(mode) {
+      mpCreateDraft.mode = mode;
+      hideMpCreateAlert();
+      sfx.uiConfirm();
+      updateCreateRoomUI();
+    }
+
+    function setMpCreateControl(mode) {
+      mpCreateDraft.controlMode = mode;
+      sfx.uiConfirm();
+      updateCreateRoomUI();
+    }
+
+    function showMpCreateAlert(message, isError = true) {
+      const box = document.getElementById('mpCreateAlert');
+      box.textContent = message;
+      box.className = `px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${isError ? 'bg-rose-500/15 border-rose-500/50 text-rose-300' : 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'}`;
+    }
+
+    function hideMpCreateAlert() {
+      const box = document.getElementById('mpCreateAlert');
+      box.textContent = '';
+      box.className = 'hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold border';
+    }
+
+    function handleCreateRoom() {
+      const name = mpCreateDraft.name.trim();
+      if (!name) {
+        showMpCreateAlert('⚠️ Tên phòng không được để trống.');
+        return;
+      }
+      if (name.length > 20) {
+        showMpCreateAlert('⚠️ Tên phòng tối đa 20 ký tự.');
+        return;
+      }
+      if (mpCreateDraft.password.length > 15) {
+        showMpCreateAlert('⚠️ Mật khẩu tối đa 15 ký tự.');
+        return;
+      }
+      if (mpCreateDraft.maxPlayers < 2 || mpCreateDraft.maxPlayers > 5) {
+        showMpCreateAlert('⚠️ Số người chơi phải từ 2 đến 5.');
+        return;
+      }
+      if (mpCreateDraft.rounds < 1 || mpCreateDraft.rounds > 10) {
+        showMpCreateAlert('⚠️ Số round phải từ 1 đến 10.');
+        return;
+      }
+
+      if (mpCreateDraft.mode === 'PUBLIC') {
+        showMpCreateAlert('🌐 Phòng Public sẽ mở ở giai đoạn netcode (M5). Hiện tại hãy chọn Private để chơi cùng máy.', false);
+        return;
+      }
+
+      mp.mode = 'PRIVATE';
+      mp.room = {
+        id: `local-${Date.now()}`,
+        name,
+        maxPlayers: mpCreateDraft.maxPlayers,
+        rounds: mpCreateDraft.rounds,
+        mode: mpCreateDraft.mode,
+        password: mpCreateDraft.password,
+        controlMode: mpCreateDraft.controlMode,
+        hostSlot: 0,
+        status: 'WAITING'
+      };
+      mpCreateDraft.name = name;
+      sfx.uiConfirm();
+      triggerRumble(120, 0.4, 0.4, 2);
+      enterMultiplayerWaitingRoom();
+    }
+
+    function openJoinRoom() {
+      multiHubModal.classList.add('hidden');
+      joinRoomModal.classList.remove('hidden');
+      mp.joinPromptRoomId = null;
+      hideJoinRoomAlert();
+      renderJoinRoomList();
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function closeJoinRoom(returnToHub = true) {
+      joinRoomModal.classList.add('hidden');
+      mp.joinPromptRoomId = null;
+      if (returnToHub) multiHubModal.classList.remove('hidden');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function showJoinRoomAlert(message, isError = true) {
+      const box = document.getElementById('joinRoomAlert');
+      box.textContent = message;
+      box.className = `mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${isError ? 'bg-rose-500/15 border-rose-500/50 text-rose-300' : 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'}`;
+    }
+
+    function hideJoinRoomAlert() {
+      const box = document.getElementById('joinRoomAlert');
+      box.textContent = '';
+      box.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border';
+    }
+
+    function renderJoinRoomList() {
+      const listEl = document.getElementById('joinRoomList');
+      if (!mp.publicRooms.length) {
+        listEl.innerHTML = `
+          <div class="h-full min-h-[160px] flex flex-col items-center justify-center text-center px-6 py-8 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40">
+            <div class="text-3xl mb-2">🛰</div>
+            <div class="font-tactical font-bold text-sm text-slate-300">CHƯA CÓ PHÒNG PUBLIC NÀO</div>
+            <div class="text-[11px] text-slate-500 mt-1">Hãy quay lại sau hoặc tạo phòng ở Create Room.</div>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = mp.publicRooms.map((room) => {
+        const started = room.status === 'PLAYING';
+        const full = room.players >= room.maxPlayers;
+        const locked = Boolean(room.password);
+        const promptOpen = mp.joinPromptRoomId === room.id;
+        const statusClass = started ? 'text-rose-400' : 'text-amber-300';
+        const statusLabel = started ? 'ĐÃ BẮT ĐẦU' : 'ĐANG CHỜ';
+        const joinClass = (started || full)
+          ? 'bg-slate-800 text-slate-500 border border-slate-700'
+          : 'bg-sky-500 hover:bg-sky-400 text-slate-950';
+        const prompt = promptOpen ? `
+          <div class="mt-3 pt-3 border-t border-slate-800 flex flex-col sm:flex-row gap-2">
+            <input id="joinRoomPasswordInput" data-nav="mp-join" type="password" maxlength="15" placeholder="Nhập mật khẩu phòng..."
+              class="flex-1 px-3 py-2 rounded-lg bg-slate-950/90 border border-slate-700 focus:border-sky-400 focus:outline-none text-xs text-white placeholder-slate-500" />
+            <div class="flex gap-2">
+              <button data-nav="mp-join" data-room-confirm="${room.id}" type="button" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-tactical font-extrabold text-[11px] cursor-pointer">VÀO</button>
+              <button data-nav="mp-join" data-room-cancel="${room.id}" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-tactical font-bold text-[11px] cursor-pointer">HUỶ</button>
+            </div>
+          </div>` : '';
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border ${started ? 'border-rose-500/30' : 'border-slate-700'} p-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-tactical font-extrabold text-sm text-white truncate">${locked ? '🔒' : '🌐'} ${escapeHtml(room.name)}</span>
+                  ${room.demo ? '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px] font-tactical font-bold">DEMO</span>' : ''}
+                </div>
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-tactical text-slate-400">
+                  <span>🕹 ${room.controlMode === 'BABY' ? 'BABY' : 'BÌNH THƯỜNG'}</span>
+                  <span>👥 ${room.players}/${room.maxPlayers}</span>
+                  <span class="${statusClass} font-bold">${statusLabel}</span>
+                  ${full && !started ? '<span class="text-rose-400 font-bold">ĐẦY</span>' : ''}
+                </div>
+              </div>
+              <button data-nav="mp-join" data-room-join="${room.id}" type="button" class="shrink-0 px-4 py-2 rounded-xl font-tactical font-extrabold text-xs transition cursor-pointer ${joinClass}">JOIN</button>
+            </div>
+            ${prompt}
+          </div>`;
+      }).join('');
+    }
+
+    function requestJoinRoom(roomId) {
+      const room = mp.publicRooms.find((r) => r.id === roomId);
+      if (!room) return;
+      if (room.status === 'PLAYING') {
+        showJoinRoomAlert(`⚠️ Phòng "${room.name}" đã bắt đầu trận đấu, không thể tham gia.`);
+        return;
+      }
+      if (room.players >= room.maxPlayers) {
+        showJoinRoomAlert(`⚠️ Phòng "${room.name}" đã đầy người chơi.`);
+        return;
+      }
+      if (room.password) {
+        mp.joinPromptRoomId = roomId;
+        hideJoinRoomAlert();
+        renderJoinRoomList();
+        const items = getActiveNavItems();
+        const pwdIdx = items.indexOf(document.getElementById('joinRoomPasswordInput'));
+        uiNav.focusIndex = pwdIdx >= 0 ? pwdIdx : 0;
+        refreshUIFocus();
+        return;
+      }
+      joinSelectedRoom(room);
+    }
+
+    function joinSelectedRoom(room) {
+      mp.joinPromptRoomId = null;
+      sfx.uiConfirm();
+      showJoinRoomAlert(`✅ Đã chọn phòng "${room.name}". Phòng chờ sẽ mở ở M2.`, false);
+      renderJoinRoomList();
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function confirmJoinRoomPassword(roomId) {
+      const room = mp.publicRooms.find((r) => r.id === roomId);
+      const input = document.getElementById('joinRoomPasswordInput');
+      if (!room || !input) return;
+      if (input.value !== room.password) {
+        showJoinRoomAlert('❌ Sai mật khẩu. Vui lòng thử lại.');
+        input.focus();
+        return;
+      }
+      joinSelectedRoom(room);
+    }
+
+    function cancelJoinRoomPassword() {
+      mp.joinPromptRoomId = null;
+      renderJoinRoomList();
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    // --- MULTI MODE LOBBY & LOADOUT (M2) ---
+    const MP_COLOR_CATALOG = {
+      RED:   { name: 'Đỏ',         hex: '#ef4444' },
+      GREEN: { name: 'Xanh lá',    hex: '#22c55e' },
+      BLUE:  { name: 'Xanh dương', hex: '#3b82f6' },
+      PINK:  { name: 'Hồng',       hex: '#ec4899' },
+      BLACK: { name: 'Đen',        hex: '#0f172a' },
+      WHITE: { name: 'Trắng',      hex: '#f8fafc' }
+    };
+    const MP_COLOR_KEYS = Object.keys(MP_COLOR_CATALOG);
+    const MP_SKILL_SHORT = {
+      SMOKE: 'KHÓI ẨN', CIWS: 'CHỐNG ĐẠN', CLONE: 'PHÂN THÂN',
+      HUMVEE: 'HUMVEE', SHIELD: 'TRƯỜNG LỰC', MINE: 'RẢI MÌN'
+    };
+    const MP_SKILL_DESC = {
+      SMOKE: 'Xả màn khói lớn che tầm nhìn.',
+      CIWS: 'Súng nóc tự bắn hạ 2 viên đạn.',
+      CLONE: 'Tạo phân thân; bấm lại để đổi chỗ.',
+      HUMVEE: 'Gọi Humvee hỗ trợ, tối đa 2 xe.',
+      SHIELD: 'Chặn đạn 4.5s, 45% phản đòn.',
+      MINE: 'Rải mìn nổ khi địch đến gần.'
+    };
+    const MP_LOADOUT_FIELDS = [
+      { key: 'hull',    label: 'THÂN XE',  icon: '🚜' },
+      { key: 'color',   label: 'MÀU XE',   icon: '🎨' },
+      { key: 'skill',   label: 'KỸ NĂNG',  icon: '🛡' },
+      { key: 'ammo2',   label: 'ĐẠN 2',    icon: '💥' },
+      { key: 'ammo3',   label: 'ĐẠN 3',    icon: '💥' },
+      { key: 'confirm', label: 'XÁC NHẬN', icon: '✓' }
+    ];
+    const mpPadPrevButtons = new Map();
+
+    function getConnectedGamepads() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      return Array.from(pads)
+        .filter((g) => g && g.connected)
+        .sort((a, b) => a.index - b.index);
+    }
+
+    function getMpPlayer(slot) {
+      return mp.players.find((p) => p.slot === slot) || null;
+    }
+
+    function syncMpGamepadAssignments() {
+      const pads = getConnectedGamepads();
+      const used = new Set();
+      let changed = false;
+
+      mp.players.forEach((p) => {
+        if (p.gamepadIndex != null && p.gamepadIndex >= 0) {
+          if (pads.some((g) => g.index === p.gamepadIndex)) {
+            used.add(p.gamepadIndex);
+          } else {
+            p.gamepadIndex = null;
+            changed = true;
+          }
+        }
+      });
+
+      mp.players.forEach((p) => {
+        if (p.gamepadIndex != null) return;
+        const free = pads.find((g) => !used.has(g.index));
+        if (free) {
+          p.gamepadIndex = free.index;
+          used.add(free.index);
+          changed = true;
+        }
+      });
+
+      const host = getMpPlayer(mp.hostSlot);
+      if (host && host.gamepadIndex == null) {
+        host.gamepadIndex = -1; // P1 luôn có thể dùng keyboard/mouse
+        changed = true;
+      }
+
+      return changed;
+    }
+
+    function mpControllerLabel(p) {
+      if (p.gamepadIndex === -1) return 'Keyboard / Mouse';
+      if (p.gamepadIndex == null) return 'Chờ tay cầm...';
+      return `Tay cầm #${p.gamepadIndex + 1}`;
+    }
+
+    function enterMultiplayerWaitingRoom() {
+      mp.phase = 'WAITING';
+      mp.hostSlot = 0;
+      mp.players = [];
+      mpMatch.active = false;
+      mpMatch.matchStarted = false;
+      mpMatch.roundIndex = 0;
+      mpMatch.totalRounds = mp.room?.rounds || 1;
+      const count = clamp(Number(mp.room?.maxPlayers) || 2, 2, 5);
+      for (let i = 0; i < count; i++) {
+        mp.players.push({
+          slot: i,
+          name: mp.room?.mode === 'PUBLIC'
+            ? (i === 0 ? (currentUser || 'PLAYER') : `PLAYER ${i + 1}`)
+            : `P${i + 1}`,
+          gamepadIndex: null,
+          ready: false,
+          locked: false,
+          color: MP_COLOR_KEYS[i % MP_COLOR_KEYS.length],
+          loadout: { hullType: 'STANDARD', specialSkill: 'CLONE', slot2: 'EXPLOSIVE', slot3: 'JAMMER' },
+          focusIndex: 0,
+          navCooldown: 0
+        });
+      }
+      mpPadPrevButtons.clear();
+      syncMpGamepadAssignments();
+      multiHubModal.classList.add('hidden');
+      createRoomModal.classList.add('hidden');
+      joinRoomModal.classList.add('hidden');
+      mpLoadoutModal.classList.add('hidden');
+      mpWaitingRoomModal.classList.remove('hidden');
+      hideMpWaitingAlert();
+      renderMpWaitingRoom();
+    }
+
+    function showMpWaitingAlert(message, isError = true) {
+      const box = document.getElementById('mpWaitingAlert');
+      box.textContent = message;
+      box.className = `mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${isError ? 'bg-rose-500/15 border-rose-500/50 text-rose-300' : 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'}`;
+    }
+
+    function hideMpWaitingAlert() {
+      const box = document.getElementById('mpWaitingAlert');
+      box.textContent = '';
+      box.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border';
+    }
+
+    function renderMpWaitingRoom() {
+      const room = mp.room || {};
+      document.getElementById('mpWaitingRoomTitle').textContent = `🎮 ${room.name || 'WAITING ROOM'}`;
+
+      const badge = document.getElementById('mpWaitingModeBadge');
+      badge.textContent = room.mode === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE';
+      badge.className = `px-2.5 py-1 rounded-full border text-[10px] font-tactical font-bold ${room.mode === 'PUBLIC' ? 'bg-sky-500/15 border-sky-500/40 text-sky-300' : 'bg-fuchsia-500/15 border-fuchsia-500/40 text-fuchsia-300'}`;
+      document.getElementById('mpWaitingRoomMeta').textContent =
+        `${mp.players.length} NGƯỜI • ${room.rounds || 1} ROUND • ${room.controlMode === 'BABY' ? 'BABY' : 'BÌNH THƯỜNG'}`;
+
+      const container = document.getElementById('mpWaitingPlayers');
+      container.innerHTML = mp.players.map((p) => {
+        const color = MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED;
+        return `
+          <div class="w-[190px] sm:w-[210px] shrink-0 rounded-2xl border p-3.5 flex flex-col items-center text-center transition ${p.ready ? 'border-emerald-400/70 bg-emerald-500/10 shadow-[0_0_18px_rgba(34,197,94,0.18)]' : 'border-slate-700 bg-slate-900/90'}">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span class="text-[9px] font-tactical font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${p.slot === mp.hostSlot ? 'HOST' : 'PLAYER'}</span>
+              <span class="w-4 h-4 rounded-full border-2 border-white/30" style="background:${color.hex}"></span>
+            </div>
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-tactical font-extrabold text-2xl mb-2 border" style="background:${color.hex}22;border-color:${color.hex}88;color:${color.hex}">${p.slot + 1}</div>
+            <div class="font-tactical font-extrabold text-lg text-white leading-tight">${escapeHtml(p.name)}</div>
+            <div class="text-[10px] font-tactical text-slate-400 mt-1">🎮 ${mpControllerLabel(p)}</div>
+            <div class="mt-3 mb-2 px-2.5 py-1 rounded-full text-[10px] font-tactical font-bold ${p.ready ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+              ${p.ready ? '✓ SẴN SÀNG' : 'CHƯA SẴN SÀNG'}
+            </div>
+            <button data-ready-slot="${p.slot}" type="button" class="mt-auto w-full py-2 rounded-lg font-tactical font-bold text-[11px] transition cursor-pointer ${p.ready ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}">
+              ${p.ready ? 'HUỶ SẴN SÀNG' : 'SẴN SÀNG'}
+            </button>
+          </div>`;
+      }).join('');
+
+      const readyCount = mp.players.filter((p) => p.ready).length;
+      document.getElementById('mpWaitingReadyCount').textContent = `${readyCount}/${mp.players.length} NGƯỜI SẴN SÀNG (CẦN ≥ 2)`;
+      const nextBtn = document.getElementById('mpWaitingNextBtn');
+      nextBtn.disabled = readyCount < 2;
+      nextBtn.classList.toggle('opacity-40', readyCount < 2);
+      nextBtn.classList.toggle('cursor-not-allowed', readyCount < 2);
+    }
+
+    function toggleMpReady(slot) {
+      const p = getMpPlayer(slot);
+      if (!p) return;
+      p.ready = !p.ready;
+      sfx.uiConfirm();
+      triggerRumble(p.ready ? 90 : 45, 0.3, 0.3, 1);
+      hideMpWaitingAlert();
+      renderMpWaitingRoom();
+    }
+
+    function advanceFromWaitingRoom() {
+      const readyCount = mp.players.filter((p) => p.ready).length;
+      if (readyCount < 2) {
+        showMpWaitingAlert('⚠️ Cần ít nhất 2 người sẵn sàng để bấm NEXT.');
+        return;
+      }
+      mp.phase = 'LOADOUT';
+      mp.players.forEach((p) => { p.focusIndex = 0; });
+      mpWaitingRoomModal.classList.add('hidden');
+      mpLoadoutModal.classList.remove('hidden');
+      hideMpLoadoutAlert();
+      renderMpLoadoutPanels();
+      sfx.uiConfirm();
+    }
+
+    function backFromWaitingRoom() {
+      mpWaitingRoomModal.classList.add('hidden');
+      mp.phase = 'HUB';
+      mp.players = [];
+      mp.room = null;
+      mpMatch.active = false;
+      mpMatch.matchStarted = false;
+      mpMatch.roundIndex = 0;
+      mpSupplyCrates = [];
+      mpPickups = [];
+      mpPadPrevButtons.clear();
+      multiHubModal.classList.remove('hidden');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function backToWaitingRoom() {
+      mp.phase = 'WAITING';
+      mpLoadoutModal.classList.add('hidden');
+      mpWaitingRoomModal.classList.remove('hidden');
+      hideMpLoadoutAlert();
+      renderMpWaitingRoom();
+    }
+
+    function showMpLoadoutAlert(message, isError = true) {
+      const box = document.getElementById('mpLoadoutAlert');
+      box.textContent = message;
+      box.className = `mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${isError ? 'bg-rose-500/15 border-rose-500/50 text-rose-300' : 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'}`;
+    }
+
+    function hideMpLoadoutAlert() {
+      const box = document.getElementById('mpLoadoutAlert');
+      box.textContent = '';
+      box.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold border';
+    }
+
+    function mpFieldValue(p, key) {
+      if (key === 'hull') return p.loadout.hullType === 'MOBILITY' ? 'CƠ ĐỘNG' : 'TIÊU CHUẨN';
+      if (key === 'color') return (MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED).name;
+      if (key === 'skill') return MP_SKILL_SHORT[p.loadout.specialSkill] || p.loadout.specialSkill;
+      if (key === 'ammo2') return AMMO_CATALOG[p.loadout.slot2]?.short || p.loadout.slot2;
+      if (key === 'ammo3') return AMMO_CATALOG[p.loadout.slot3]?.short || p.loadout.slot3;
+      return '';
+    }
+
+    function mpFieldDescription(p, key) {
+      if (key === 'hull') {
+        return p.loadout.hullType === 'MOBILITY'
+          ? '+30% tốc chạy, +25% xoay xe/pháo; giáp 1 lớp.'
+          : 'Giáp 2 lớp trước/trái/phải; bền hơn nhưng chậm hơn.';
+      }
+      if (key === 'color') return '6 màu, mỗi người một màu không trùng.';
+      if (key === 'skill') return MP_SKILL_DESC[p.loadout.specialSkill] || '';
+      if (key === 'ammo2') return AMMO_CATALOG[p.loadout.slot2]?.desc || '';
+      if (key === 'ammo3') return AMMO_CATALOG[p.loadout.slot3]?.desc || '';
+      return '';
+    }
+
+    function renderMpLoadoutPanels() {
+      const container = document.getElementById('mpLoadoutPlayers');
+      container.innerHTML = mp.players.map((p) => {
+        const color = MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED;
+        const locked = p.locked;
+        const takenColors = new Set(mp.players.filter((o) => o.slot !== p.slot).map((o) => o.color));
+
+        const fieldsHtml = MP_LOADOUT_FIELDS.map((field, idx) => {
+          const focused = p.focusIndex === idx;
+          if (field.key === 'confirm') {
+            return `
+              <button data-loadout-confirm="${p.slot}" ${locked ? 'disabled' : ''} type="button" class="mt-1 w-full py-2.5 rounded-xl font-tactical font-extrabold text-[11px] transition ${locked ? 'bg-slate-800 text-emerald-300 border border-emerald-500/40 cursor-default' : focused ? 'bg-emerald-500 text-slate-950 ring-2 ring-emerald-300 cursor-pointer' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/50 cursor-pointer'}">
+                ${locked ? '🔒 ĐÃ KHOÁ' : '✓ XÁC NHẬN LOADOUT'}
+              </button>`;
+          }
+          const value = mpFieldValue(p, field.key);
+          const fieldDesc = mpFieldDescription(p, field.key);
+          const colorDot = field.key === 'color'
+            ? `<span class="inline-block w-3 h-3 rounded-full border border-white/40 mr-1 align-middle" style="background:${color.hex}"></span>`
+            : '';
+          return `
+            <div data-loadout-field="${p.slot}:${idx}" class="rounded-xl border px-2.5 py-2 transition ${focused && !locked ? 'border-emerald-400 bg-emerald-500/10 ring-1 ring-emerald-400/60' : 'border-slate-800 bg-slate-950/80'} ${locked ? 'opacity-60' : ''}">
+              <div class="flex items-center justify-between text-[9px] font-tactical text-slate-400 uppercase mb-1">
+                <span>${field.icon} ${field.label}</span>
+                ${focused && !locked ? '<span class="text-emerald-400">◀ ▶ ĐỔI</span>' : ''}
+              </div>
+              <div class="flex items-center justify-between gap-1.5">
+                <button data-loadout-slot="${p.slot}" data-loadout-key="${field.key}" data-loadout-dir="-1" ${locked ? 'disabled' : ''} type="button" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold text-[10px] cursor-pointer">◀</button>
+                <span class="flex-1 text-center font-tactical font-bold text-[11px] text-white truncate">${colorDot}${escapeHtml(value)}</span>
+                <button data-loadout-slot="${p.slot}" data-loadout-key="${field.key}" data-loadout-dir="1" ${locked ? 'disabled' : ''} type="button" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold text-[10px] cursor-pointer">▶</button>
+              </div>
+              ${fieldDesc ? `<div data-loadout-desc="1" class="mt-1 text-[9px] font-sans text-slate-500 leading-snug">${escapeHtml(fieldDesc)}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        const colorSwatches = MP_COLOR_KEYS.map((key) => {
+          const c = MP_COLOR_CATALOG[key];
+          const taken = takenColors.has(key);
+          const isMine = p.color === key;
+          return `<span title="${c.name}${taken ? ' (đã có người chọn)' : ''}" class="w-5 h-5 rounded-full border-2 ${isMine ? 'border-white' : taken ? 'border-slate-700 opacity-25' : 'border-slate-500'}" style="background:${c.hex}"></span>`;
+        }).join('');
+
+        return `
+          <div class="w-[300px] sm:w-[320px] shrink-0 rounded-2xl border bg-slate-900/90 p-3 flex flex-col gap-2" style="border-color:${color.hex}66">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center font-tactical font-extrabold text-sm shrink-0" style="background:${color.hex}33;color:${color.hex}">${p.slot + 1}</span>
+                <div class="min-w-0">
+                  <div class="font-tactical font-extrabold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[9px] font-tactical text-slate-400 truncate">🎮 ${mpControllerLabel(p)}</div>
+                </div>
+              </div>
+              <span class="text-[9px] font-tactical font-bold px-1.5 py-0.5 rounded ${p.slot === mp.hostSlot ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${p.slot === mp.hostSlot ? 'HOST' : 'P' + (p.slot + 1)}</span>
+            </div>
+
+            <div class="flex items-center justify-center gap-1.5 py-1 border-y border-slate-800">
+              ${colorSwatches}
+            </div>
+
+            <div class="flex-1 space-y-1.5">${fieldsHtml}</div>
+          </div>`;
+      }).join('');
+
+      const lockedCount = mp.players.filter((p) => p.locked).length;
+      document.getElementById('mpLoadoutLockCount').textContent = `${lockedCount}/${mp.players.length} ĐÃ XÁC NHẬN`;
+      const allLocked = mp.players.length > 0 && mp.players.every((p) => p.locked);
+      const startBtn = document.getElementById('mpLoadoutStartBtn');
+      startBtn.disabled = !allLocked;
+      startBtn.classList.toggle('opacity-40', !allLocked);
+      startBtn.classList.toggle('cursor-not-allowed', !allLocked);
+      document.getElementById('mpLoadoutModeBadge').textContent = mp.room?.mode === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE';
+    }
+
+    function moveMpLoadoutFocus(slot, dir) {
+      const p = getMpPlayer(slot);
+      if (!p || p.locked) return;
+      p.focusIndex = (p.focusIndex + dir + MP_LOADOUT_FIELDS.length) % MP_LOADOUT_FIELDS.length;
+      sfx.uiTick();
+      renderMpLoadoutPanels();
+    }
+
+    function cycleMpPlayerColor(p, dir) {
+      const taken = new Set(mp.players.filter((o) => o.slot !== p.slot).map((o) => o.color));
+      const len = MP_COLOR_KEYS.length;
+      const idx = MP_COLOR_KEYS.indexOf(p.color);
+      for (let step = 1; step <= len; step++) {
+        const candidate = MP_COLOR_KEYS[(idx + dir * step + len * 2) % len];
+        if (!taken.has(candidate)) {
+          p.color = candidate;
+          sfx.uiTick();
+          renderMpLoadoutPanels();
+          return;
+        }
+      }
+    }
+
+    function cycleMpPlayerAmmo(p, slotKey, dir) {
+      const otherKey = slotKey === 'slot2' ? 'slot3' : 'slot2';
+      const other = p.loadout[otherKey];
+      const len = SPECIAL_AMMO_KEYS.length;
+      const idx = SPECIAL_AMMO_KEYS.indexOf(p.loadout[slotKey]);
+      for (let step = 1; step <= len; step++) {
+        const candidate = SPECIAL_AMMO_KEYS[(idx + dir * step + len * 2) % len];
+        if (candidate !== other) {
+          p.loadout[slotKey] = candidate;
+          break;
+        }
+      }
+    }
+
+    function changeMpLoadoutField(slot, dir, fieldKey = null) {
+      const p = getMpPlayer(slot);
+      if (!p || p.locked) return;
+      const key = fieldKey || MP_LOADOUT_FIELDS[p.focusIndex]?.key;
+      if (!key || key === 'confirm') return;
+
+      if (key === 'hull') {
+        p.loadout.hullType = HULL_KEYS[(HULL_KEYS.indexOf(p.loadout.hullType) + dir + HULL_KEYS.length) % HULL_KEYS.length];
+      } else if (key === 'color') {
+        cycleMpPlayerColor(p, dir);
+        return;
+      } else if (key === 'skill') {
+        p.loadout.specialSkill = SKILL_KEYS[(SKILL_KEYS.indexOf(p.loadout.specialSkill) + dir + SKILL_KEYS.length) % SKILL_KEYS.length];
+      } else if (key === 'ammo2') {
+        cycleMpPlayerAmmo(p, 'slot2', dir);
+      } else if (key === 'ammo3') {
+        cycleMpPlayerAmmo(p, 'slot3', dir);
+      }
+      sfx.uiTick();
+      renderMpLoadoutPanels();
+    }
+
+    function confirmMpLoadout(slot) {
+      const p = getMpPlayer(slot);
+      if (!p || p.locked) return;
+      const colors = mp.players.map((o) => o.color);
+      if (new Set(colors).size !== colors.length) {
+        showMpLoadoutAlert('⚠️ Màu xe bị trùng. Hãy chọn màu khác trước khi xác nhận.');
+        return;
+      }
+      p.locked = true;
+      hideMpLoadoutAlert();
+      sfx.uiConfirm();
+      triggerRumble(110, 0.35, 0.35, 2);
+      renderMpLoadoutPanels();
+    }
+
+    function activateMpLoadoutFocus(slot) {
+      const p = getMpPlayer(slot);
+      if (!p || p.locked) return;
+      if (p.focusIndex === MP_LOADOUT_FIELDS.length - 1) {
+        confirmMpLoadout(slot);
+      } else {
+        changeMpLoadoutField(slot, 1);
+      }
+    }
+
+    function startMpMatch() {
+      const allLocked = mp.players.length > 0 && mp.players.every((p) => p.locked);
+      if (!allLocked) {
+        showMpLoadoutAlert('⚠️ Tất cả người chơi phải xác nhận loadout trước khi START.');
+        return;
+      }
+      hideMpLoadoutAlert();
+      triggerRumble(180, 0.5, 0.5, 2);
+      startMpBattle();
+    }
+
+    function readMpLobbyGamepads(dt) {
+      const pads = getConnectedGamepads();
+      if (syncMpGamepadAssignments()) {
+        if (!mpWaitingRoomModal.classList.contains('hidden')) renderMpWaitingRoom();
+        if (!mpLoadoutModal.classList.contains('hidden')) renderMpLoadoutPanels();
+      }
+
+      pads.forEach((pad) => {
+        const prev = mpPadPrevButtons.get(pad.index);
+        if (!prev) {
+          mpPadPrevButtons.set(pad.index, pad.buttons.map((b) => b.pressed));
+          return;
+        }
+        const just = (idx) => pad.buttons[idx] && pad.buttons[idx].pressed && !prev[idx];
+        const p = mp.players.find((pl) => pl.gamepadIndex === pad.index);
+
+        if (p) {
+          p.navCooldown = Math.max(0, (p.navCooldown || 0) - dt);
+          if (!mpWaitingRoomModal.classList.contains('hidden')) {
+            if (just(0)) toggleMpReady(p.slot);
+            if (p.slot === mp.hostSlot) {
+              if (just(9)) advanceFromWaitingRoom();
+              if (just(1)) backFromWaitingRoom();
+            }
+          } else if (!mpLoadoutModal.classList.contains('hidden')) {
+            const ly = pad.axes[1] || 0;
+            const lx = pad.axes[0] || 0;
+            if (p.navCooldown <= 0) {
+              if (just(12) || ly < -0.6) {
+                moveMpLoadoutFocus(p.slot, -1);
+                p.navCooldown = 0.18;
+              } else if (just(13) || ly > 0.6) {
+                moveMpLoadoutFocus(p.slot, 1);
+                p.navCooldown = 0.18;
+              } else if (just(14) || lx < -0.6) {
+                changeMpLoadoutField(p.slot, -1);
+                p.navCooldown = 0.18;
+              } else if (just(15) || lx > 0.6) {
+                changeMpLoadoutField(p.slot, 1);
+                p.navCooldown = 0.18;
+              }
+            }
+            if (just(0)) activateMpLoadoutFocus(p.slot);
+            if (p.slot === mp.hostSlot) {
+              if (just(9)) startMpMatch();
+              if (just(1)) backToWaitingRoom();
+            }
+          }
+        }
+
+        mpPadPrevButtons.set(pad.index, pad.buttons.map((b) => b.pressed));
+      });
+    }
+
+    function handleMpLobbyKeyDown(e) {
+      if (!mpLoadoutModal.classList.contains('hidden')) {
+        if (e.code === 'Escape') { e.preventDefault(); backToWaitingRoom(); return; }
+        if (e.code === 'KeyG') { e.preventDefault(); startMpMatch(); return; }
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); moveMpLoadoutFocus(0, -1); }
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); moveMpLoadoutFocus(0, 1); }
+        else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); changeMpLoadoutField(0, -1); }
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); changeMpLoadoutField(0, 1); }
+        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); activateMpLoadoutFocus(0); }
+        return;
+      }
+      if (!mpWaitingRoomModal.classList.contains('hidden')) {
+        if (e.code === 'Escape') { e.preventDefault(); backFromWaitingRoom(); }
+        else if (e.code === 'KeyN') { e.preventDefault(); advanceFromWaitingRoom(); }
+        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); toggleMpReady(0); }
+      }
     }
 
     // --- GAME CONSTANTS & STATE ---
@@ -3203,7 +4404,9 @@
     }
 
     // --- CREATE PLAYER TANK WITH EQUIPPED LOADOUT ---
-    function createPlayer() {
+    function createPlayer(loadout = playerLoadout) {
+      const hullType = loadout.hullType || 'STANDARD';
+      const specialSkill = loadout.specialSkill || 'CLONE';
       return {
         x: MAP_SIZE / 2,
         y: MAP_SIZE / 2,
@@ -3217,16 +4420,16 @@
         steerAngle: 0,
         leftTreadPhase: 0,
         rightTreadPhase: 0,
-        hullType: playerLoadout.hullType,
+        hullType,
         hp: 5,
         maxHp: 5,
-        armor: playerLoadout.hullType === 'STANDARD' ? 8 : 5,
-        maxArmor: playerLoadout.hullType === 'STANDARD' ? 8 : 5,
+        armor: hullType === 'STANDARD' ? 8 : 5,
+        maxArmor: hullType === 'STANDARD' ? 8 : 5,
         sections: {
-          front: { hp: 1, armor: playerLoadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+          front: { hp: 1, armor: hullType === 'STANDARD' ? 2 : 1, flash: 0 },
           back:  { hp: 1, armor: 1, flash: 0 },
-          left:  { hp: 1, armor: playerLoadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
-          right: { hp: 1, armor: playerLoadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+          left:  { hp: 1, armor: hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+          right: { hp: 1, armor: hullType === 'STANDARD' ? 2 : 1, flash: 0 },
           core:  { hp: 1, armor: 1, flash: 0 }
         },
         ammo: 5,
@@ -3242,9 +4445,9 @@
         laserCharging: false,      // Đang nhấn giữ sạc Lazer
         laserChargeTime: 0,        // Thời gian đã sạc (0s -> 5s tương ứng 0% -> 100%)
         laserOverheatTimer: 0,     // Thời gian quá nhiệt 2s (khóa bắn & khóa đổi súng)
-        specialSkill: playerLoadout.specialSkill,
+        specialSkill,
         specialCooldown: 0,
-        hasCiws: playerLoadout.specialSkill === 'CIWS',
+        hasCiws: specialSkill === 'CIWS',
         ciwsActiveTimer: 0,
         ciwsShotsLeft: 0,
         ciwsFireDelay: 0,
@@ -4513,6 +5716,18 @@
         gamepadText.textContent = 'MODE: KEYBOARD & MOUSE';
       }
 
+      if (!mpWaitingRoomModal.classList.contains('hidden') || !mpLoadoutModal.classList.contains('hidden')) {
+        readMpLobbyGamepads(dt);
+        if (gp) prevGpButtons = gp.buttons.map(b => b.pressed);
+        return;
+      }
+
+      if (isMultiplayerMode && mp.phase === 'PLAYING') {
+        readMultiplayerInputs(dt);
+        if (gp) prevGpButtons = gp.buttons.map(b => b.pressed);
+        return;
+      }
+
       if (gp) {
         const justPressed = (idx) => gp.buttons[idx] && gp.buttons[idx].pressed && !prevGpButtons[idx];
         const lx = Math.abs(gp.axes[0]) > 0.55 ? gp.axes[0] : 0;
@@ -4998,6 +6213,2171 @@
       }
     }
 
+    // =========================================================
+    // MULTIPLAYER BATTLE ENGINE (M3)
+    // =========================================================
+    let isMultiplayerMode = false;
+    let mpBullets = [];
+    let mpDecoys = [];
+    let mpHumvees = [];
+    let mpMines = [];
+    let mpSpawnPoints = [];
+    let mpHudCards = [];
+    let mpSupplyCrates = [];
+    let mpPickups = [];
+    let mpSupplySpawnTimer = 10;
+    let mpRoundResults = [];
+
+    const MP_SUPPLY_MAX = 10;
+    const MP_SUPPLY_RESPAWN_TIME = 10;
+    const MP_PICKUP_LIFE = 5;
+
+    const mpMatch = {
+      active: false,
+      matchStarted: false,
+      roundIndex: 0,
+      timeLeft: 300,
+      totalRounds: 1,
+      lastWinnerSlot: null,
+      lastRoundReason: 'TIME'
+    };
+
+    const MP_SPAWN_LAYOUT = [
+      { x: 380, y: 380 },
+      { x: MAP_SIZE - 380, y: 380 },
+      { x: 380, y: MAP_SIZE - 380 },
+      { x: MAP_SIZE - 380, y: MAP_SIZE - 380 },
+      { x: MAP_SIZE / 2, y: MAP_SIZE / 2 }
+    ];
+
+    const MP_HUD_POS = [
+      'bottom-4 left-1/2 -translate-x-1/2',
+      'bottom-4 left-4',
+      'top-4 left-4',
+      'top-16 right-4',
+      'bottom-4 right-4'
+    ];
+
+    const MP_AMMO_ICONS = {
+      NORMAL: '🔫', EXPLOSIVE: '💣', JAMMER: '📡', RICOCHET: '🪃', EMP: '⚡',
+      SCATTER: '💥', INCENDIARY: '🔥', LIGHTNING: '🌩', LASER: '🔴', HOMING: '🎯', HUMVEE: '🚙'
+    };
+    const MP_SKILL_ICONS = { SMOKE: '💨', CIWS: '🔫', CLONE: '👥', HUMVEE: '🚙', SHIELD: '💠', MINE: '💣' };
+
+    function getMpAmmoSpec(p) {
+      if (!p || !p.tank) return AMMO_CATALOG.NORMAL;
+      const slot = p.tank.ammoSlotIdx;
+      if (slot === 0) return AMMO_CATALOG.NORMAL;
+      const key = slot === 1 ? p.loadout.slot2 : p.loadout.slot3;
+      return AMMO_CATALOG[key] || AMMO_CATALOG.NORMAL;
+    }
+
+    function mpShuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function findSafeMpSpawn(x, y) {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = attempt === 0 ? 0 : 30 + attempt * 8;
+        const px = clamp(x + Math.cos(ang) * r, 120, MAP_SIZE - 120);
+        const py = clamp(y + Math.sin(ang) * r, 120, MAP_SIZE - 120);
+        const blocked = rocks.some((rk) => dist(px, py, rk.x, rk.y) < rk.r + 46)
+          || trees.some((t) => dist(px, py, t.x, t.y) < t.r + 36)
+          || oilBarrels.some((ob) => dist(px, py, ob.x, ob.y) < ob.r + 46);
+        if (!blocked) return { x: px, y: py };
+      }
+      return { x, y };
+    }
+
+    function buildMpSpawnPoints() {
+      return MP_SPAWN_LAYOUT.map((sp) => findSafeMpSpawn(sp.x, sp.y));
+    }
+
+    function startMpBattle() {
+      generateMpBattleMap();
+      trees.forEach((t) => { t.hp = 3; t.maxHp = 3; });
+      fireZones = [];
+      ciwsTracers = [];
+      laserBeams = [];
+      mpBullets = [];
+      mpDecoys = [];
+      mpHumvees = [];
+      mpMines = [];
+      mpSupplyCrates = [];
+      mpPickups = [];
+      mpSupplySpawnTimer = MP_SUPPLY_RESPAWN_TIME;
+      particles.length = 0;
+      floatingTexts.length = 0;
+      smokeClouds.length = 0;
+      mpPadPrevButtons.clear();
+      sfx.init();
+
+      if (!mpMatch.matchStarted) {
+        mpMatch.matchStarted = true;
+        mpMatch.roundIndex = 0;
+        mp.players.forEach((p) => {
+          p.totalPoints = 0;
+          p.totalKills = 0;
+          p.totalDeaths = 0;
+          p.totalDamage = 0;
+        });
+      }
+
+      mpSpawnPoints = buildMpSpawnPoints();
+      const shuffled = mpShuffleArray([...mpSpawnPoints]);
+
+      mp.players.forEach((p, i) => {
+        const tank = createPlayer(p.loadout);
+        const sp = shuffled[i % shuffled.length];
+        tank.x = sp.x;
+        tank.y = sp.y;
+        tank.bodyAngle = Math.random() * Math.PI * 2;
+        tank.turretAngle = tank.bodyAngle;
+        const c = MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED;
+        tank.hullColor = p.color === 'BLACK' ? '#475569' : p.color === 'WHITE' ? '#e2e8f0' : c.hex;
+        tank.ammo = tank.maxAmmo;
+        tank.specialAmmo = [Infinity, 10, 10];
+        tank.invulnTimer = 2.5;
+        tank.maxArmorTotal = ['front', 'back', 'left', 'right', 'core']
+          .reduce((sum, k) => sum + tank.sections[k].armor, 0);
+        tank.armorCaps = {
+          front: tank.sections.front.armor,
+          back: tank.sections.back.armor,
+          left: tank.sections.left.armor,
+          right: tank.sections.right.armor,
+          core: tank.sections.core.armor
+        };
+        p.tank = tank;
+        p.alive = true;
+        p.respawnsLeft = 2;
+        p.respawnTimer = 0;
+        p.kills = 0;
+        p.deaths = 0;
+        p.damageDealt = 0;
+        p.roundPoints = 0;
+        p.skillCooldown = 0;
+        p.overdriveCooldown = 0;
+        p.jamTimer = 0;
+        p.burnTimer = 0;
+        p.burnTick = 0;
+        p.input = { moveY: 0, steerX: 0, aimX: 0, aimY: 0, fireHeld: false };
+        p.aimSmooth = { x: 0, y: 0 };
+      });
+
+      spawnMpSupplyCrates(MP_SUPPLY_MAX);
+
+      mpMatch.active = true;
+      mpMatch.timeLeft = 300;
+      mpMatch.totalRounds = mp.room?.rounds || 1;
+      mp.phase = 'PLAYING';
+      isMultiplayerMode = true;
+      gameState = 'PLAYING';
+
+      mpLoadoutModal.classList.add('hidden');
+      mpWaitingRoomModal.classList.add('hidden');
+      multiHubModal.classList.add('hidden');
+      createRoomModal.classList.add('hidden');
+      joinRoomModal.classList.add('hidden');
+      mpRoundEndModal.classList.add('hidden');
+      mpSummaryModal.classList.add('hidden');
+      mainMenuOverlay.classList.add('hidden');
+      gameOverModal.classList.add('hidden');
+      hudOverlay.classList.add('hidden');
+      settingsModal.classList.add('hidden');
+      bigRadarOverlay.classList.add('hidden');
+      mpHudOverlay.classList.remove('hidden');
+
+      initMpHud();
+      updateMpHUD();
+      updateMpCamera(0.016);
+      showToast('🔥 MULTI BATTLE BẮT ĐẦU!', 1800);
+    }
+
+    function generateMpBattleMap() {
+      generateMap();
+    }
+
+    function initMpHud() {
+      const layer = document.getElementById('mpHudPlayersLayer');
+      layer.innerHTML = mp.players.map((p, i) => {
+        const color = (MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED).hex;
+        return `
+          <div id="mpHudCard${i}" class="absolute ${MP_HUD_POS[i] || MP_HUD_POS[4]} w-52 sm:w-56 rounded-xl bg-slate-950/85 border border-slate-700/90 px-2.5 py-2 shadow-xl backdrop-blur-sm" style="border-left:4px solid ${color}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-tactical font-extrabold text-xs truncate" style="color:${color}">${escapeHtml(p.name)}</span>
+              <span data-role="status" class="text-[9px] font-tactical font-bold text-emerald-300">SỐNG</span>
+            </div>
+            <div class="h-1.5 rounded bg-slate-800 overflow-hidden mb-0.5"><div data-role="hp" class="h-full bg-emerald-400" style="width:100%"></div></div>
+            <div class="h-1 rounded bg-slate-800 overflow-hidden mb-1.5"><div data-role="armor" class="h-full bg-sky-400" style="width:100%"></div></div>
+            <div class="flex items-center justify-between gap-1 text-[10px] font-tactical">
+              <span data-role="skill" class="px-1 rounded bg-slate-800 text-cyan-300">🛡</span>
+              <span data-role="ammo0" class="px-1 rounded bg-emerald-500/15 text-emerald-300">🔫∞</span>
+              <span data-role="ammo1" class="px-1 rounded bg-rose-500/15 text-rose-300">💥0</span>
+              <span data-role="ammo2" class="px-1 rounded bg-sky-500/15 text-sky-300">📡0</span>
+              <span data-role="kills" class="text-amber-300 font-bold">K:0</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      mpHudCards = mp.players.map((p, i) => {
+        const card = document.getElementById(`mpHudCard${i}`);
+        if (!card) return null;
+        return {
+          root: card,
+          status: card.querySelector('[data-role="status"]'),
+          hp: card.querySelector('[data-role="hp"]'),
+          armor: card.querySelector('[data-role="armor"]'),
+          skill: card.querySelector('[data-role="skill"]'),
+          ammo0: card.querySelector('[data-role="ammo0"]'),
+          ammo1: card.querySelector('[data-role="ammo1"]'),
+          ammo2: card.querySelector('[data-role="ammo2"]'),
+          kills: card.querySelector('[data-role="kills"]')
+        };
+      });
+    }
+
+    function updateMpHUD() {
+      const aliveCount = mp.players.filter((p) => p.alive).length;
+      document.getElementById('mpHudRound').textContent =
+        `ROUND ${(mpMatch.roundIndex || 0) + 1} / ${mpMatch.totalRounds || 1}`;
+      document.getElementById('mpHudTimer').textContent = formatSurvivalTime(Math.max(0, mpMatch.timeLeft));
+      document.getElementById('mpHudTimerBar').style.width = `${clamp((mpMatch.timeLeft / 300) * 100, 0, 100)}%`;
+      document.getElementById('mpHudAlive').textContent = `${aliveCount} XE CÒN SỐNG`;
+
+      mp.players.forEach((p, i) => {
+        const c = mpHudCards[i];
+        if (!c || !p.tank) return;
+        const armorTotal = ['front', 'back', 'left', 'right', 'core']
+          .reduce((sum, k) => sum + (p.tank.sections[k].armor || 0), 0);
+        const maxArmor = Math.max(1, p.tank.maxArmorTotal || 5);
+        c.hp.style.width = `${clamp((p.tank.hp / p.tank.maxHp) * 100, 0, 100)}%`;
+        c.hp.className = `h-full ${p.tank.hp > 2 ? 'bg-emerald-400' : p.tank.hp > 0 ? 'bg-amber-400' : 'bg-slate-700'}`;
+        c.armor.style.width = `${clamp((armorTotal / maxArmor) * 100, 0, 100)}%`;
+        c.status.textContent = p.alive ? 'SỐNG' : (p.respawnsLeft > 0 ? `${Math.ceil(p.respawnTimer)}s` : 'LOẠI');
+        c.status.className = `text-[9px] font-tactical font-bold ${p.alive ? 'text-emerald-300' : p.respawnsLeft > 0 ? 'text-amber-300' : 'text-rose-400'}`;
+
+        const skillKey = p.loadout.specialSkill;
+        c.skill.textContent = MP_SKILL_ICONS[skillKey] || '🛡';
+        c.skill.title = SKILL_CATALOG[skillKey]?.name || skillKey;
+        c.skill.className = `px-1 rounded bg-slate-800 ${p.skillCooldown > 0 ? 'text-slate-500' : 'text-cyan-300'}`;
+
+        const ammoKeys = ['NORMAL', p.loadout.slot2, p.loadout.slot3];
+        const ammoEls = [c.ammo0, c.ammo1, c.ammo2];
+        ammoKeys.forEach((key, idx) => {
+          const el = ammoEls[idx];
+          if (!el) return;
+          const count = idx === 0 ? '∞' : p.tank.specialAmmo[idx];
+          el.textContent = `${MP_AMMO_ICONS[key] || '•'}${count}`;
+          el.className = `px-1 rounded ${p.tank.ammoSlotIdx === idx ? 'bg-white/20 ring-1 ring-white/50' : 'bg-slate-800'} ${idx === 0 ? 'text-emerald-300' : idx === 1 ? 'text-rose-300' : 'text-sky-300'}`;
+        });
+        c.kills.textContent = `K:${p.kills || 0}`;
+      });
+    }
+
+    function endMpRound(reason = 'TIME') {
+      if (!mpMatch.active) return;
+      mpMatch.active = false;
+      mpMatch.lastRoundReason = reason;
+      isMultiplayerMode = false;
+      mp.phase = 'ROUND_END';
+      gameState = 'MENU';
+      mpHudOverlay.classList.add('hidden');
+
+      const rankValue = (p) => {
+        if (!p.tank) return 0;
+        return p.tank.hp + ['front', 'back', 'left', 'right', 'core']
+          .reduce((sum, k) => sum + (p.tank.sections[k].armor || 0), 0);
+      };
+      const survivors = mp.players
+        .filter((p) => p.alive && p.tank)
+        .sort((a, b) => {
+          const diff = rankValue(b) - rankValue(a);
+          if (diff !== 0) return diff;
+          return (b.damageDealt || 0) - (a.damageDealt || 0);
+        });
+
+      const pointTable = [5, 3, 2, 1, 0];
+      mp.players.forEach((p) => { p.roundPoints = 0; });
+      survivors.forEach((p, idx) => {
+        p.roundPoints = pointTable[idx] || 0;
+        p.totalPoints = (p.totalPoints || 0) + p.roundPoints;
+      });
+      mp.players.forEach((p) => {
+        p.totalKills = (p.totalKills || 0) + (p.kills || 0);
+        p.totalDeaths = (p.totalDeaths || 0) + (p.deaths || 0);
+        p.totalDamage = (p.totalDamage || 0) + (p.damageDealt || 0);
+      });
+
+      const winner = survivors[0] || null;
+      mpMatch.lastWinnerSlot = winner ? winner.slot : null;
+      mpRoundResults = mp.players.map((p) => ({
+        slot: p.slot,
+        name: p.name,
+        color: p.color,
+        alive: p.alive,
+        points: p.roundPoints || 0,
+        kills: p.kills || 0,
+        deaths: p.deaths || 0,
+        damage: p.damageDealt || 0,
+        totalPoints: p.totalPoints || 0
+      })).sort((a, b) =>
+        (b.alive ? 1 : 0) - (a.alive ? 1 : 0)
+        || b.points - a.points
+        || b.damage - a.damage
+      );
+
+      mp.players.forEach((p) => {
+        p.ready = false;
+        p.locked = false;
+        p.alive = false;
+        p.tank = null;
+      });
+      mpBullets = [];
+      mpDecoys = [];
+      mpHumvees = [];
+      mpMines = [];
+      mpSupplyCrates = [];
+      mpPickups = [];
+      mpPadPrevButtons.clear();
+
+      renderMpRoundEnd();
+      mpRoundEndModal.classList.remove('hidden');
+      uiNav.focusIndex = 1;
+      refreshUIFocus();
+    }
+
+    function renderMpRoundEnd() {
+      const roundNo = (mpMatch.roundIndex || 0) + 1;
+      const total = mpMatch.totalRounds || 1;
+      document.getElementById('mpRoundEndTitle').textContent = `🏁 KẾT THÚC ROUND ${roundNo}/${total}`;
+      document.getElementById('mpRoundEndModeBadge').textContent = mp.room?.mode === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE';
+
+      const winner = mp.players.find((p) => p.slot === mpMatch.lastWinnerSlot);
+      const winnerEl = document.getElementById('mpRoundEndWinner');
+      if (winner) {
+        winnerEl.textContent = `🏆 ${winner.name} CHIẾN THẮNG • +${winner.roundPoints} ĐIỂM (TỔNG ${winner.totalPoints})`;
+        winnerEl.className = 'mb-4 px-4 py-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-tactical font-extrabold text-center text-sm sm:text-base';
+      } else {
+        winnerEl.textContent = '💀 KHÔNG CÓ NGƯỜI SỐNG SÓT';
+        winnerEl.className = 'mb-4 px-4 py-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 text-rose-300 font-tactical font-extrabold text-center text-sm sm:text-base';
+      }
+
+      document.getElementById('mpRoundEndTableBody').innerHTML = mpRoundResults.map((r) => {
+        const color = (MP_COLOR_CATALOG[r.color] || MP_COLOR_CATALOG.RED).hex;
+        return `
+          <tr class="text-slate-200">
+            <td class="py-2 px-3 font-tactical font-bold" style="color:${color}">${escapeHtml(r.name)}</td>
+            <td class="py-2 px-2 text-center text-[10px] font-tactical font-bold ${r.alive ? 'text-emerald-400' : 'text-rose-400'}">${r.alive ? 'SỐNG' : 'CHẾT'}</td>
+            <td class="py-2 px-2 text-center font-tactical font-extrabold text-amber-300">+${r.points}</td>
+            <td class="py-2 px-2 text-center font-tactical text-emerald-300">${r.kills}</td>
+            <td class="py-2 px-2 text-center font-tactical text-rose-300">${r.deaths}</td>
+            <td class="py-2 px-3 text-right font-tactical text-sky-300">${Math.round(r.damage)}</td>
+          </tr>`;
+      }).join('');
+
+      const isLast = roundNo >= total;
+      document.getElementById('mpRoundEndNextBtn').textContent = isLast ? 'XEM TỔNG KẾT 🏆' : 'NEXT → LOADOUT';
+    }
+
+    function proceedFromMpRoundEnd() {
+      mpRoundEndModal.classList.add('hidden');
+      const isLast = ((mpMatch.roundIndex || 0) + 1) >= (mpMatch.totalRounds || 1);
+      if (isLast) {
+        showMpSummary();
+        return;
+      }
+      mpMatch.roundIndex = (mpMatch.roundIndex || 0) + 1;
+      mp.players.forEach((p) => {
+        p.ready = false;
+        p.locked = false;
+        p.focusIndex = 0;
+      });
+      mpLoadoutModal.classList.remove('hidden');
+      hideMpLoadoutAlert();
+      renderMpLoadoutPanels();
+      sfx.uiConfirm();
+    }
+
+    function showMpSummary() {
+      mpRoundEndModal.classList.add('hidden');
+      mpSummaryModal.classList.remove('hidden');
+      const top = [...mp.players]
+        .sort((a, b) =>
+          (b.totalPoints || 0) - (a.totalPoints || 0)
+          || (b.totalDamage || 0) - (a.totalDamage || 0)
+          || (b.totalKills || 0) - (a.totalKills || 0)
+        )
+        .slice(0, 3);
+      document.getElementById('mpSummarySubtitle').textContent =
+        `${mpMatch.totalRounds || 1} ROUND • ${mp.players.length} NGƯỜI CHƠI`;
+      document.getElementById('mpSummaryTop3').innerHTML = top.map((p, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+        const color = (MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED).hex;
+        const box = idx === 0
+          ? 'border-yellow-400/70 bg-yellow-500/10'
+          : idx === 1
+            ? 'border-slate-300/50 bg-slate-300/5'
+            : 'border-amber-600/50 bg-amber-700/10';
+        return `
+          <div class="rounded-2xl border ${box} p-4 text-center">
+            <div class="text-2xl">${medal}</div>
+            <div class="font-tactical font-extrabold text-lg truncate" style="color:${color}">${escapeHtml(p.name)}</div>
+            <div class="text-3xl font-tactical font-extrabold text-amber-300">${p.totalPoints || 0}</div>
+            <div class="text-[10px] font-tactical text-slate-400">ĐIỂM TỔNG</div>
+            <div class="mt-2 text-[10px] font-tactical text-slate-400">${p.totalKills || 0} hạ gục • ${Math.round(p.totalDamage || 0)} damage</div>
+          </div>`;
+      }).join('');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function replayMpFromSummary() {
+      mpSummaryModal.classList.add('hidden');
+      mpMatch.matchStarted = false;
+      mpMatch.roundIndex = 0;
+      mp.players.forEach((p) => {
+        p.ready = false;
+        p.locked = false;
+        p.focusIndex = 0;
+      });
+      mpLoadoutModal.classList.remove('hidden');
+      hideMpLoadoutAlert();
+      renderMpLoadoutPanels();
+    }
+
+    function exitMpToMenu() {
+      [mpSummaryModal, mpRoundEndModal, mpLoadoutModal, mpWaitingRoomModal, multiHubModal, createRoomModal, joinRoomModal]
+        .forEach((el) => el.classList.add('hidden'));
+      mpHudOverlay.classList.add('hidden');
+      hudOverlay.classList.add('hidden');
+      mainMenuOverlay.classList.remove('hidden');
+      gameState = 'MENU';
+      isMultiplayerMode = false;
+      mp.phase = 'HUB';
+      mpMatch.active = false;
+      mpMatch.matchStarted = false;
+      mpMatch.roundIndex = 0;
+      mp.players = [];
+      mp.room = null;
+      mpBullets = [];
+      mpDecoys = [];
+      mpHumvees = [];
+      mpMines = [];
+      mpSupplyCrates = [];
+      mpPickups = [];
+      mpPadPrevButtons.clear();
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    }
+
+    function respawnMpTank(p) {
+      if (!p.tank) return;
+      const occupied = mp.players
+        .filter((o) => o !== p && o.alive && o.tank)
+        .map((o) => o.tank);
+      const candidates = mpSpawnPoints.filter(
+        (sp) => occupied.every((t) => dist(sp.x, sp.y, t.x, t.y) > 260)
+      );
+      let sp;
+      if (candidates.length) {
+        sp = candidates[Math.floor(Math.random() * candidates.length)];
+      } else {
+        sp = [...mpSpawnPoints].sort((a, b) => {
+          const da = occupied.length ? Math.min(...occupied.map((t) => dist(a.x, a.y, t.x, t.y))) : 0;
+          const db = occupied.length ? Math.min(...occupied.map((t) => dist(b.x, b.y, t.x, t.y))) : 0;
+          return db - da;
+        })[0] || { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
+      }
+      p.tank.x = sp.x;
+      p.tank.y = sp.y;
+      p.tank.hp = p.tank.maxHp;
+      p.tank.sections = {
+        front: { hp: 1, armor: p.loadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+        back: { hp: 1, armor: 1, flash: 0 },
+        left: { hp: 1, armor: p.loadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+        right: { hp: 1, armor: p.loadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+        core: { hp: 1, armor: 1, flash: 0 }
+      };
+      p.tank.ammo = p.tank.maxAmmo;
+      p.tank.reloading = false;
+      p.tank.reloadTimer = 0;
+      p.tank.invulnTimer = 2;
+      p.tank.bodyAngle = Math.random() * Math.PI * 2;
+      p.tank.turretAngle = p.tank.bodyAngle;
+      p.alive = true;
+      p.respawnTimer = 0;
+      spawnFloatingText(p.tank.x, p.tank.y - 40, 'HỒI SINH!', '#22c55e');
+    }
+
+    function killMpTank(p, killer) {
+      if (!p.alive) return;
+      p.alive = false;
+      if (p.tank) {
+        p.tank.laserCharging = false;
+        p.tank.laserChargeTime = 0;
+      }
+      p.deaths = (p.deaths || 0) + 1;
+      p.respawnsLeft = Math.max(0, (p.respawnsLeft || 0) - 1);
+      if (killer && killer.slot !== p.slot) killer.kills = (killer.kills || 0) + 1;
+      spawnExplosion(p.tank.x, p.tank.y, (MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED).hex, 34);
+      sfx.explosion();
+      addScreenShake(10, 0.25);
+      if (p.respawnsLeft > 0) {
+        p.respawnTimer = 3;
+        spawnFloatingText(p.tank.x, p.tank.y - 40, 'HỒI SINH SAU 3s', '#fbbf24');
+      } else {
+        spawnFloatingText(p.tank.x, p.tank.y - 40, 'BỊ LOẠI!', '#f43f5e');
+      }
+      checkMpRoundEnd();
+    }
+
+    function checkMpRoundEnd() {
+      if (!mpMatch.active) return;
+      const alive = mp.players.filter((p) => p.alive).length;
+      const canRespawn = mp.players.some((p) => !p.alive && p.respawnsLeft > 0);
+      if (alive <= 1 && !canRespawn) endMpRound('LAST');
+    }
+
+    function damageMpTank(target, amount, sourceSlot, hitX, hitY) {
+      if (!target || !target.alive || !target.tank) return;
+      if (target.tank.invulnTimer > 0) return;
+      let dmg = amount;
+      if (target.tank.shieldTimer > 0) dmg *= 0.75;
+
+      const hitAngle = Math.atan2(hitY - target.tank.y, hitX - target.tank.x);
+      const rel = normalizeAngle(hitAngle - target.tank.bodyAngle);
+      const abs = Math.abs(rel);
+      let sectionKey = 'front';
+      if (abs > Math.PI * 0.75) sectionKey = 'back';
+      else if (abs > Math.PI * 0.25) sectionKey = rel > 0 ? 'right' : 'left';
+
+      const part = target.tank.sections[sectionKey] || target.tank.sections.core;
+      let remaining = dmg;
+      if (part.armor > 0) {
+        const absorbed = Math.min(part.armor, remaining);
+        part.armor -= absorbed;
+        remaining -= absorbed;
+      }
+      if (remaining > 0) {
+        part.hp = Math.max(0, part.hp - remaining);
+        target.tank.hp = Math.max(0, target.tank.hp - remaining);
+      }
+      target.tank.flashTimer = 0.2;
+
+      const source = getMpPlayer(sourceSlot);
+      if (source && source.slot !== target.slot) {
+        source.damageDealt = (source.damageDealt || 0) + dmg;
+      }
+      spawnFloatingText(target.tank.x, target.tank.y - 30, `-${dmg.toFixed(1)}`, '#fca5a5');
+      if (target.tank.hp <= 0) killMpTank(target, source);
+    }
+
+    function mpExplodeAt(x, y, radius, damage, ownerSlot) {
+      addScreenShake(9, 0.22);
+      particles.push({
+        x, y, vx: 0, vy: 0, r: radius, isRing: true,
+        color: '#f97316', life: 0.28, maxLife: 0.28
+      });
+      mp.players.forEach((p) => {
+        if (!p.alive || !p.tank || p.slot === ownerSlot) return;
+        const d = dist(x, y, p.tank.x, p.tank.y);
+        if (d <= radius + p.tank.radius) {
+          const falloff = 1 - clamp(d / (radius + p.tank.radius), 0, 1);
+          damageMpTank(p, damage * Math.max(0.35, falloff), ownerSlot, x, y);
+        }
+      });
+    }
+
+    function mpExplodeOilBarrel(index, ownerSlot) {
+      detonateOilBarrel(index);
+    }
+
+    function findMpSupplySpot() {
+      for (let attempt = 0; attempt < 160; attempt++) {
+        const x = 150 + Math.random() * (MAP_SIZE - 300);
+        const y = 150 + Math.random() * (MAP_SIZE - 300);
+        if (rocks.some((r) => dist(x, y, r.x, r.y) < r.r + 36)) continue;
+        if (trees.some((t) => dist(x, y, t.x, t.y) < t.r + 28)) continue;
+        if (oilBarrels.some((o) => dist(x, y, o.x, o.y) < o.r + 36)) continue;
+        if (mpSupplyCrates.some((c) => dist(x, y, c.x, c.y) < 130)) continue;
+        if (mpSpawnPoints.some((s) => dist(x, y, s.x, s.y) < 110)) continue;
+        if (mp.players.some((p) => p.tank && dist(x, y, p.tank.x, p.tank.y) < 120)) continue;
+        return { x, y };
+      }
+      return { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
+    }
+
+    function spawnMpSupplyCrates(count) {
+      mpSupplyCrates = [];
+      for (let i = 0; i < count; i++) {
+        const spot = findMpSupplySpot();
+        mpSupplyCrates.push({ x: spot.x, y: spot.y, radius: 18, rot: Math.random() * Math.PI * 2 });
+      }
+    }
+
+    function spawnMpPickupDrops(x, y) {
+      for (let i = 0; i < 2; i++) {
+        const roll = Math.random();
+        let item;
+        if (roll < 0.4) {
+          const ammoId = SPECIAL_AMMO_KEYS[Math.floor(Math.random() * SPECIAL_AMMO_KEYS.length)];
+          item = { type: 'AMMO', ammoId, amount: 1 + Math.floor(Math.random() * 3) };
+        } else if (roll < 0.7) {
+          item = { type: 'HP', amount: 1 };
+        } else {
+          item = { type: 'ARMOR', amount: 1 };
+        }
+        const ang = Math.random() * Math.PI * 2;
+        const d = 20 + Math.random() * 22;
+        mpPickups.push({
+          ...item,
+          x: x + Math.cos(ang) * d,
+          y: y + Math.sin(ang) * d,
+          life: MP_PICKUP_LIFE,
+          radius: 14,
+          delay: 0.35
+        });
+      }
+    }
+
+    function restoreMpTankArmor(p, amount) {
+      if (!p || !p.tank || !p.tank.armorCaps) return false;
+      const order = ['core', 'front', 'left', 'right', 'back'];
+      for (const k of order) {
+        const cap = p.tank.armorCaps[k] || 0;
+        const part = p.tank.sections[k];
+        if (part && part.armor < cap) {
+          part.armor = Math.min(cap, part.armor + amount);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function updateMpSupplies(dt) {
+      mpSupplySpawnTimer -= dt;
+      if (mpSupplySpawnTimer <= 0) {
+        mpSupplySpawnTimer = MP_SUPPLY_RESPAWN_TIME;
+        spawnMpSupplyCrates(MP_SUPPLY_MAX);
+      }
+
+      for (let i = mpSupplyCrates.length - 1; i >= 0; i--) {
+        const crate = mpSupplyCrates[i];
+        const breaker = mp.players.find((p) =>
+          p.alive && p.tank && dist(p.tank.x, p.tank.y, crate.x, crate.y) < p.tank.radius + crate.radius
+        );
+        if (!breaker) continue;
+        mpSupplyCrates.splice(i, 1);
+        spawnMpPickupDrops(crate.x, crate.y);
+        spawnExplosion(crate.x, crate.y, '#fbbf24', 14);
+        addScreenShake(4, 0.12);
+        sfx.uiConfirm();
+      }
+    }
+
+    function updateMpPickups(dt) {
+      for (let i = mpPickups.length - 1; i >= 0; i--) {
+        const item = mpPickups[i];
+        item.life -= dt;
+        item.delay = Math.max(0, (item.delay || 0) - dt);
+        if (item.life <= 0) {
+          mpPickups.splice(i, 1);
+          continue;
+        }
+        if (item.delay > 0) continue;
+
+        let picked = false;
+        for (const p of mp.players) {
+          if (!p.alive || !p.tank) continue;
+          if (dist(p.tank.x, p.tank.y, item.x, item.y) > p.tank.radius + item.radius) continue;
+
+          if (item.type === 'AMMO') {
+            const slotIdx = p.loadout.slot2 === item.ammoId ? 1 : p.loadout.slot3 === item.ammoId ? 2 : 0;
+            if (slotIdx === 0) continue;
+            p.tank.specialAmmo[slotIdx] += item.amount;
+            const spec = AMMO_CATALOG[item.ammoId];
+            spawnFloatingText(p.tank.x, p.tank.y - 32, `+${item.amount} ${spec ? spec.short : item.ammoId}`, spec ? spec.color : '#fbbf24');
+            picked = true;
+            break;
+          }
+
+          if (item.type === 'HP') {
+            if (p.tank.hp >= p.tank.maxHp) continue;
+            p.tank.hp = Math.min(p.tank.maxHp, p.tank.hp + 1);
+            spawnFloatingText(p.tank.x, p.tank.y - 32, '+1 MÁU', '#22c55e');
+            picked = true;
+            break;
+          }
+
+          if (item.type === 'ARMOR') {
+            if (!restoreMpTankArmor(p, 1)) continue;
+            spawnFloatingText(p.tank.x, p.tank.y - 32, '+1 GIÁP', '#38bdf8');
+            picked = true;
+            break;
+          }
+        }
+        if (picked) mpPickups.splice(i, 1);
+      }
+    }
+
+    function mpFireWeapon(p) {
+      if (!p || !p.alive || !p.tank) return;
+      const t = p.tank;
+      if (t.reloading || t.fireCooldown > 0 || (p.jamTimer || 0) > 0) return;
+      if (t.ammo <= 0) {
+        mpStartReload(p);
+        return;
+      }
+      const slot = t.ammoSlotIdx;
+      const spec = getMpAmmoSpec(p);
+      if (slot > 0 && t.specialAmmo[slot] <= 0) {
+        t.ammoSlotIdx = 0;
+        return;
+      }
+
+      t.ammo--;
+      if (slot > 0) t.specialAmmo[slot] = Math.max(0, t.specialAmmo[slot] - 1);
+
+      const muzzle = 34;
+      const bx = t.x + Math.cos(t.turretAngle) * muzzle;
+      const by = t.y + Math.sin(t.turretAngle) * muzzle;
+      const pellets = spec.id === 'SCATTER' ? 5 : 1;
+      const dmgMult = t.overdriveTimer > 0 ? 1.3 : 1;
+
+      for (let i = 0; i < pellets; i++) {
+        const spread = pellets > 1 ? (Math.random() - 0.5) * 0.3 : 0;
+        const ang = t.turretAngle + spread;
+        mpBullets.push({
+          x: bx,
+          y: by,
+          vx: Math.cos(ang) * (spec.speed || 780),
+          vy: Math.sin(ang) * (spec.speed || 780),
+          ownerSlot: p.slot,
+          ammoId: spec.id,
+          damage: (spec.damage || 2) * dmgMult,
+          bounces: spec.bounces || 0,
+          piercing: !!spec.piercing,
+          explosiveRadius: spec.explosiveRadius || 0,
+          color: spec.color || '#4ade80',
+          life: 2.4,
+          hitSlots: []
+        });
+      }
+
+      t.fireCooldown = Math.max(0.12, 0.38 / (spec.fireRateMult || 1));
+      sfx.shoot(spec.id);
+      spawnExplosion(bx, by, spec.color || '#4ade80', 5);
+      if (t.ammo <= 0) mpStartReload(p);
+    }
+
+    function mpReleaseLaser(p) {
+      if (!p || !p.alive || !p.tank) return;
+      const t = p.tank;
+      const spec = getMpAmmoSpec(p);
+      if (spec.id !== 'LASER' || t.fireCooldown > 0 || t.reloading) return;
+      const slot = t.ammoSlotIdx;
+      if (slot > 0 && t.specialAmmo[slot] <= 0) {
+        t.ammoSlotIdx = 0;
+        return;
+      }
+      if (t.ammo <= 0) {
+        mpStartReload(p);
+        return;
+      }
+
+      t.ammo--;
+      if (slot > 0) t.specialAmmo[slot] = Math.max(0, t.specialAmmo[slot] - 1);
+
+      const { mult } = getLaserChargeStats(t.laserChargeTime || 0);
+      const muzzleDist = 36;
+      const x1 = t.x + Math.cos(t.turretAngle) * muzzleDist;
+      const y1 = t.y + Math.sin(t.turretAngle) * muzzleDist;
+      const maxRange = 2200;
+      const dx = Math.cos(t.turretAngle);
+      const dy = Math.sin(t.turretAngle);
+      const x2 = x1 + dx * maxRange;
+      const y2 = y1 + dy * maxRange;
+      const beamWidth = 7 * mult;
+
+      laserBeams.push({ x1, y1, x2, y2, width: beamWidth, mult, life: 0.34, maxLife: 0.34 });
+      spawnExplosion(x1, y1, '#f87171', 12);
+      sfx.shoot('LASER');
+      triggerRumble(120, 0.5, 0.45, 2);
+
+      const dmgMult = (t.overdriveTimer > 0 ? 1.3 : 1) * mult;
+      mp.players.forEach((o) => {
+        if (!o.alive || !o.tank || o.slot === p.slot) return;
+        const proj = (o.tank.x - x1) * dx + (o.tank.y - y1) * dy;
+        if (proj < -o.tank.radius || proj > maxRange) return;
+        const perp = Math.abs((o.tank.x - x1) * dy - (o.tank.y - y1) * dx);
+        if (perp <= o.tank.radius + beamWidth * 0.5) {
+          damageMpTank(o, (spec.damage || 2) * dmgMult, p.slot, o.tank.x, o.tank.y);
+        }
+      });
+
+      for (let oi = oilBarrels.length - 1; oi >= 0; oi--) {
+        const ob = oilBarrels[oi];
+        const proj = (ob.x - x1) * dx + (ob.y - y1) * dy;
+        if (proj < 0 || proj > maxRange) continue;
+        const perp = Math.abs((ob.x - x1) * dy - (ob.y - y1) * dx);
+        if (perp <= ob.r + beamWidth * 0.5) mpExplodeOilBarrel(oi, p.slot);
+      }
+
+      for (let ti = trees.length - 1; ti >= 0; ti--) {
+        const tr = trees[ti];
+        const proj = (tr.x - x1) * dx + (tr.y - y1) * dy;
+        if (proj < 0 || proj > maxRange) continue;
+        const perp = Math.abs((tr.x - x1) * dy - (tr.y - y1) * dx);
+        if (perp > tr.r + beamWidth * 0.5) continue;
+        tr.hp = (tr.hp || 3) - 2 * mult;
+        spawnExplosion(tr.x, tr.y, '#f97316', 8);
+        if (tr.hp <= 0) trees.splice(ti, 1);
+      }
+
+      t.fireCooldown = 0.75;
+      spawnFloatingText(t.x, t.y - 36, `LAZER x${mult}`, '#f87171');
+    }
+
+    function mpStartReload(p) {
+      if (!p || !p.tank || p.tank.reloading) return;
+      if (p.tank.ammo >= p.tank.maxAmmo) return;
+      p.tank.reloading = true;
+      p.tank.reloadTimer = p.tank.reloadDuration || 1.25;
+      sfx.reload();
+    }
+
+    function mpCycleAmmo(p, dir) {
+      if (!p || !p.tank || !p.alive) return;
+      for (let step = 1; step <= 3; step++) {
+        const candidate = (p.tank.ammoSlotIdx + dir * step + 3) % 3;
+        if (candidate === 0 || p.tank.specialAmmo[candidate] > 0) {
+          p.tank.ammoSlotIdx = candidate;
+          p.tank.laserCharging = false;
+          p.tank.laserChargeTime = 0;
+          sfx.reload();
+          return;
+        }
+      }
+    }
+
+    function mpSelectAmmo(p, idx) {
+      if (!p || !p.tank || !p.alive) return;
+      if (idx === 0 || p.tank.specialAmmo[idx] > 0) {
+        p.tank.ammoSlotIdx = idx;
+        p.tank.laserCharging = false;
+        p.tank.laserChargeTime = 0;
+        sfx.reload();
+      }
+    }
+
+    function mpSacrificeArmor(p) {
+      if (!p || !p.tank) return false;
+      const order = ['back', 'left', 'right', 'front', 'core'];
+      for (const k of order) {
+        if (p.tank.sections[k].armor > 0) {
+          p.tank.sections[k].armor = 0;
+          p.tank.sections[k].flash = 0.35;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function mpSpawnClone(p) {
+      const t = p.tank;
+      const forwardAng = t.bodyAngle;
+      const spawnDist = 42;
+      const d = {
+        x: clamp(t.x + Math.cos(forwardAng) * spawnDist, 45, MAP_SIZE - 45),
+        y: clamp(t.y + Math.sin(forwardAng) * spawnDist, 45, MAP_SIZE - 45),
+        bodyAngle: forwardAng,
+        turretAngle: forwardAng,
+        width: t.width,
+        height: t.height,
+        radius: t.radius,
+        speed: 245,
+        hitsLeft: 3,
+        maxHits: 3,
+        life: 9,
+        treadPhase: 0,
+        leftTreadPhase: 0,
+        rightTreadPhase: 0,
+        flashTimer: 0,
+        hullType: p.loadout.hullType,
+        hullColor: t.hullColor,
+        specialSkill: p.loadout.specialSkill,
+        hideSkillAccessories: true,
+        hasCiws: false,
+        ammoSlotIdx: t.ammoSlotIdx,
+        previewAmmoId: getMpAmmoSpec(p).id,
+        ownerSlot: p.slot
+      };
+      mpDecoys.push(d);
+      spawnExplosion(d.x, d.y, '#22d3ee', 16);
+      sfx.cloneSpawn();
+    }
+
+    function mpSpawnHumvee(p, offsetIndex) {
+      const t = p.tank;
+      const sideOffset = offsetIndex === 0 ? -Math.PI / 2 : Math.PI / 2;
+      const spawnAng = t.bodyAngle + sideOffset;
+      const hx = clamp(t.x + Math.cos(spawnAng) * 56, 45, MAP_SIZE - 45);
+      const hy = clamp(t.y + Math.sin(spawnAng) * 56, 45, MAP_SIZE - 45);
+      mpHumvees.push({
+        x: hx,
+        y: hy,
+        bodyAngle: t.bodyAngle,
+        turretAngle: t.turretAngle,
+        width: 28,
+        height: 40,
+        radius: 18,
+        hp: 3,
+        maxHp: 3,
+        speed: 255,
+        fireCooldown: 0.4,
+        treadPhase: 0,
+        flashTimer: 0,
+        ownerSlot: p.slot
+      });
+      spawnExplosion(hx, hy, '#a3e635', 14);
+      sfx.cloneSpawn();
+    }
+
+    function mpSwapWithClone(p, clone) {
+      const px = p.tank.x;
+      const py = p.tank.y;
+      const pBody = p.tank.bodyAngle;
+      const pTurret = p.tank.turretAngle;
+
+      p.tank.x = clone.x;
+      p.tank.y = clone.y;
+      p.tank.bodyAngle = clone.bodyAngle;
+      p.tank.turretAngle = clone.turretAngle;
+      p.tank.invulnTimer = Math.max(p.tank.invulnTimer, 0.6);
+
+      clone.x = px;
+      clone.y = py;
+      clone.bodyAngle = pBody;
+      clone.turretAngle = pTurret;
+
+      spawnExplosion(px, py, '#22d3ee', 14);
+      spawnExplosion(p.tank.x, p.tank.y, '#22d3ee', 14);
+      spawnFloatingText(p.tank.x, p.tank.y - 40, 'ĐỔI CHỖ!', '#67e8f9');
+      sfx.cloneSpawn();
+      triggerRumble(120, 0.45, 0.4, 2);
+    }
+
+    function mpTriggerSkill(p) {
+      if (!p || !p.alive || !p.tank) return;
+      const skill = p.loadout.specialSkill;
+      const t = p.tank;
+
+      if (skill === 'CLONE') {
+        const existingClone = mpDecoys.find((d) => d.ownerSlot === p.slot);
+        if (existingClone) {
+          mpSwapWithClone(p, existingClone);
+          return;
+        }
+      }
+
+      if ((p.skillCooldown || 0) > 0) return;
+
+      if (skill === 'SMOKE') {
+        spawnSmokeScreen(t.x, t.y);
+        p.skillCooldown = 6.0;
+      } else if (skill === 'CIWS') {
+        if (t.ciwsActiveTimer > 0) return;
+        t.ciwsActiveTimer = 8.0;
+        t.ciwsShotsLeft = 2;
+        t.ciwsFireDelay = 0;
+        p.skillCooldown = 7.5;
+        sfx.lockOn();
+      } else if (skill === 'CLONE') {
+        if (!mpSacrificeArmor(p)) return;
+        mpSpawnClone(p);
+        p.skillCooldown = 8.0;
+      } else if (skill === 'HUMVEE') {
+        const existing = mpHumvees.filter((h) => h.ownerSlot === p.slot).length;
+        if (existing >= 2) return;
+        mpSpawnHumvee(p, existing);
+        p.skillCooldown = 9.0;
+      } else if (skill === 'SHIELD') {
+        if (t.shieldTimer > 0) return;
+        if (!mpSacrificeArmor(p)) return;
+        t.shieldTimer = 4.5;
+        p.skillCooldown = 8.5;
+        sfx.parry();
+      } else if (skill === 'MINE') {
+        const ownMines = mpMines.filter((m) => m.ownerSlot === p.slot);
+        if (ownMines.length >= 4) {
+          const oldest = mpMines.indexOf(ownMines[0]);
+          if (oldest !== -1) mpMines.splice(oldest, 1);
+        }
+        const rear = t.bodyAngle + Math.PI;
+        mpMines.push({
+          x: clamp(t.x + Math.cos(rear) * 34, 30, MAP_SIZE - 30),
+          y: clamp(t.y + Math.sin(rear) * 34, 30, MAP_SIZE - 30),
+          ownerSlot: p.slot,
+          armTimer: 1.5,
+          radius: 42
+        });
+        p.skillCooldown = 8.0;
+      }
+      sfx.uiConfirm();
+      spawnFloatingText(t.x, t.y - 36, MP_SKILL_ICONS[skill] || 'SKILL', '#67e8f9');
+    }
+
+    function mpDash(p, dir) {
+      if (!p || !p.alive || !p.tank) return;
+      const t = p.tank;
+      if (t.dashCooldown > 0) return;
+      const ang = dir === 0 ? t.bodyAngle : t.bodyAngle + dir * Math.PI / 2;
+      t.dashTimer = 0.18;
+      t.dashVx = Math.cos(ang) * 430;
+      t.dashVy = Math.sin(ang) * 430;
+      t.dashCooldown = 2.0;
+      t.invulnTimer = Math.max(t.invulnTimer, 0.25);
+      sfx.dash();
+      triggerRumble(70, 0.25, 0.2, 1);
+      addScreenShake(dir === 0 ? 5 : 4, dir === 0 ? 0.14 : 0.12);
+
+      const count = dir === 0 ? 16 : 14;
+      for (let i = 0; i < count; i++) {
+        const opp = ang + Math.PI + (Math.random() - 0.5) * 0.8;
+        const spd = 90 + Math.random() * 200;
+        particles.push({
+          x: t.x - Math.cos(ang) * (dir === 0 ? 20 : 0),
+          y: t.y - Math.sin(ang) * (dir === 0 ? 20 : 0),
+          vx: Math.cos(opp) * spd,
+          vy: Math.sin(opp) * spd,
+          r: 6 + Math.random() * 8,
+          color: i % 2 === 0 ? '#e2e8f0' : (dir === 0 ? '#22d3ee' : '#38bdf8'),
+          life: 0.46,
+          maxLife: 0.46
+        });
+      }
+    }
+
+    function mpJump(p) {
+      if (!p || !p.alive || !p.tank || p.tank.jumpCooldown > 0) return;
+      p.tank.jumpTimer = 0.55;
+      p.tank.jumpCooldown = 2.5;
+      sfx.jump();
+    }
+
+    function mpTriggerOverdrive(p) {
+      if (!p || !p.alive || !p.tank || (p.overdriveCooldown || 0) > 0) return;
+      p.tank.overdriveTimer = 5;
+      p.overdriveCooldown = 12;
+      spawnFloatingText(p.tank.x, p.tank.y - 36, 'OVERDRIVE!', '#c084fc');
+      sfx.parry();
+    }
+
+    function handleMpBattleKeyDown(e) {
+      const p = getMpPlayer(0);
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        return;
+      }
+      if (!p || !p.alive || !p.tank) return;
+      const kb = customBindings.KBM;
+      if (e.code === kb.reload) mpStartReload(p);
+      else if (e.code === kb.specialSkill) mpTriggerSkill(p);
+      else if (e.code === kb.jump) mpJump(p);
+      else if (e.code === kb.dashLeft) mpDash(p, -1);
+      else if (e.code === kb.dashRight) mpDash(p, 1);
+      else if (e.code === kb.forwardDash) mpDash(p, 0);
+      else if (e.code === kb.overdrive) mpTriggerOverdrive(p);
+      else if (e.code === kb.prevAmmo) mpCycleAmmo(p, -1);
+      else if (e.code === kb.nextAmmo) mpCycleAmmo(p, 1);
+      else if (e.code === 'Digit1') mpSelectAmmo(p, 0);
+      else if (e.code === 'Digit2') mpSelectAmmo(p, 1);
+      else if (e.code === 'Digit3') mpSelectAmmo(p, 2);
+    }
+
+    function readMultiplayerInputs(dt) {
+      const pads = getConnectedGamepads();
+      mp.players.forEach((p) => {
+        if (!p.alive || !p.tank) {
+          if (p.input) {
+            p.input.moveY = 0;
+            p.input.steerX = 0;
+            p.input.fireHeld = false;
+          }
+          return;
+        }
+        const pad = p.gamepadIndex >= 0 ? pads.find((g) => g.index === p.gamepadIndex) : null;
+        if (pad) {
+          const hadPrev = mpPadPrevButtons.has(pad.index);
+          const prev = mpPadPrevButtons.get(pad.index) || [];
+          const just = (idx) => hadPrev && pad.buttons[idx] && pad.buttons[idx].pressed && !prev[idx];
+          const isHeld = (idx) => pad.buttons[idx] && (pad.buttons[idx].pressed || pad.buttons[idx].value > 0.35);
+          const dz = settings.deadzone;
+          const left = applyRadialDeadzone(pad.axes[0] || 0, pad.axes[1] || 0, dz);
+          p.input.moveY = left.y;
+          p.input.steerX = left.x;
+
+          const rawRx = pad.axes[2] !== undefined ? pad.axes[2] : (pad.axes[4] || 0);
+          const rawRy = pad.axes[3] !== undefined ? pad.axes[3] : (pad.axes[5] || 0);
+          const right = applyRadialDeadzone(rawRx, rawRy, dz);
+          const alpha = 1 - Math.exp(-38 * dt);
+          p.aimSmooth.x += (right.x - p.aimSmooth.x) * alpha;
+          p.aimSmooth.y += (right.y - p.aimSmooth.y) * alpha;
+          p.input.aimX = p.aimSmooth.x;
+          p.input.aimY = p.aimSmooth.y;
+          p.input.fireHeld = isHeld(customBindings.CONSOLE.fire);
+
+          const cb = customBindings.CONSOLE;
+          if (just(cb.reload)) mpStartReload(p);
+          if (just(cb.specialSkill)) mpTriggerSkill(p);
+          if (just(cb.jump)) mpJump(p);
+          if (just(cb.dashLeft)) mpDash(p, -1);
+          if (just(cb.dashRight)) mpDash(p, 1);
+          if (just(cb.forwardDash)) mpDash(p, 0);
+          if (just(cb.overdrive)) mpTriggerOverdrive(p);
+          if (just(cb.prevAmmo)) mpCycleAmmo(p, -1);
+          if (just(cb.nextAmmo)) mpCycleAmmo(p, 1);
+          mpPadPrevButtons.set(pad.index, pad.buttons.map((b) => b.pressed));
+        } else if (p.slot === 0) {
+          let mx = 0;
+          let my = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+          p.input.moveY = my;
+          p.input.steerX = mx;
+          const worldMouseX = (mouse.x - canvas.width / dpr / 2) / camera.zoom + camera.x;
+          const worldMouseY = (mouse.y - canvas.height / dpr / 2) / camera.zoom + camera.y;
+          p.input.aimX = worldMouseX - p.tank.x;
+          p.input.aimY = worldMouseY - p.tank.y;
+          p.input.fireHeld = mouse.down;
+        } else {
+          p.input.moveY = 0;
+          p.input.steerX = 0;
+          p.input.fireHeld = false;
+        }
+      });
+    }
+
+    function updateMulti(dt) {
+      if (mp.phase !== 'PLAYING') return;
+      mpMatch.timeLeft = Math.max(0, mpMatch.timeLeft - dt);
+      mp.players.forEach((p) => updateMpPlayer(p, dt));
+      updateMpBullets(dt);
+      if (!mpMatch.active) return;
+      updateMpSupplies(dt);
+      updateMpPickups(dt);
+      updateMpSkills(dt);
+      updateMpCamera(dt);
+      updateMpHUD();
+      if (mpMatch.timeLeft <= 0) endMpRound('TIME');
+    }
+
+    function updateMpPlayer(p, dt) {
+      if (!p.tank) return;
+      const t = p.tank;
+      t.fireCooldown = Math.max(0, t.fireCooldown - dt);
+      t.dashTimer = Math.max(0, t.dashTimer - dt);
+      t.dashCooldown = Math.max(0, t.dashCooldown - dt);
+      t.jumpTimer = Math.max(0, t.jumpTimer - dt);
+      t.jumpCooldown = Math.max(0, t.jumpCooldown - dt);
+      t.invulnTimer = Math.max(0, t.invulnTimer - dt);
+      t.shieldTimer = Math.max(0, t.shieldTimer - dt);
+      t.overdriveTimer = Math.max(0, t.overdriveTimer - dt);
+      t.ciwsActiveTimer = Math.max(0, (t.ciwsActiveTimer || 0) - dt);
+      p.skillCooldown = Math.max(0, (p.skillCooldown || 0) - dt);
+      p.overdriveCooldown = Math.max(0, (p.overdriveCooldown || 0) - dt);
+      p.jamTimer = Math.max(0, (p.jamTimer || 0) - dt);
+
+      if (t.reloading) {
+        t.reloadTimer -= dt;
+        if (t.reloadTimer <= 0) {
+          t.reloading = false;
+          t.ammo = t.maxAmmo;
+        }
+      }
+
+      if ((p.burnTimer || 0) > 0) {
+        p.burnTimer -= dt;
+        p.burnTick = (p.burnTick || 0) - dt;
+        if (p.burnTick <= 0) {
+          p.burnTick = 0.5;
+          damageMpTank(p, 0.25, -1, t.x, t.y);
+        }
+      }
+
+      if (!p.alive) {
+        if (p.respawnsLeft > 0) {
+          p.respawnTimer -= dt;
+          if (p.respawnTimer <= 0) respawnMpTank(p);
+        }
+        return;
+      }
+
+      const input = p.input || { moveY: 0, steerX: 0, aimX: 0, aimY: 0, fireHeld: false };
+      const ammoSpec = getMpAmmoSpec(p);
+      const hullSpec = HULL_CATALOG[p.loadout.hullType] || HULL_CATALOG.STANDARD;
+      const moveMode = mp.room?.mode === 'PUBLIC' ? (mp.room.controlMode || 'NORMAL') : settings.movementMode;
+      const odMult = t.overdriveTimer > 0 ? 1.25 : 1;
+      const totalMoveMult = (ammoSpec.moveSpeedMult || 1) * hullSpec.moveSpeedMult * odMult;
+      const totalBodyTurnMult = (ammoSpec.turnRateMult || 1) * hullSpec.bodyTurnMult;
+      const totalTurretTurnMult = (ammoSpec.turnRateMult || 1) * hullSpec.turretTurnMult;
+
+      let vx = 0;
+      let vy = 0;
+      if (moveMode === 'BABY') {
+        const mag = Math.min(1, Math.hypot(input.steerX, input.moveY));
+        if (mag > 0.01) {
+          const target = Math.atan2(input.moveY, input.steerX);
+          const diff = normalizeAngle(target - t.bodyAngle);
+          const smooth = 1 - Math.exp(-16 * totalBodyTurnMult * dt);
+          t.bodyAngle = normalizeAngle(t.bodyAngle + diff * smooth);
+          const speed = mag * 245 * totalMoveMult;
+          vx = Math.cos(target) * speed;
+          vy = Math.sin(target) * speed;
+          t.leftTreadPhase += speed * 0.6 * dt;
+          t.rightTreadPhase += speed * 0.6 * dt;
+        }
+      } else {
+        let leftTread = -input.moveY;
+        let rightTread = -input.moveY;
+        if (input.steerX < 0) {
+          rightTread += Math.abs(input.steerX) * 0.95;
+          leftTread -= Math.abs(input.steerX) * 0.45;
+        } else if (input.steerX > 0) {
+          leftTread += Math.abs(input.steerX) * 0.95;
+          rightTread -= Math.abs(input.steerX) * 0.45;
+        }
+        leftTread = clamp(leftTread, -1, 1);
+        rightTread = clamp(rightTread, -1, 1);
+        const rawLinear = (leftTread + rightTread) * 0.5;
+        const speedMultiplier = (rawLinear < 0 ? 1.15 : 1.0) * totalMoveMult;
+        const linearSpeed = rawLinear * 235 * speedMultiplier;
+        const angularSpeed = ((leftTread - rightTread) * 0.5) * 3.2 * totalBodyTurnMult;
+        t.bodyAngle = normalizeAngle(t.bodyAngle + angularSpeed * dt);
+        t.leftTreadPhase += leftTread * 140 * speedMultiplier * dt;
+        t.rightTreadPhase += rightTread * 140 * speedMultiplier * dt;
+        vx = Math.cos(t.bodyAngle) * linearSpeed;
+        vy = Math.sin(t.bodyAngle) * linearSpeed;
+      }
+
+      if (t.dashTimer > 0) {
+        vx += t.dashVx;
+        vy += t.dashVy;
+      }
+      t.vx = vx;
+      t.vy = vy;
+      t.x += vx * dt;
+      t.y += vy * dt;
+      resolveTankObstacles(t, t.jumpTimer > 0);
+
+      mp.players.forEach((o) => {
+        if (o === p || !o.alive || !o.tank) return;
+        const d = dist(t.x, t.y, o.tank.x, o.tank.y);
+        const minD = t.radius + o.tank.radius;
+        if (d > 0.001 && d < minD) {
+          const push = (minD - d) / 2;
+          const nx = (t.x - o.tank.x) / d;
+          const ny = (t.y - o.tank.y) / d;
+          t.x += nx * push;
+          t.y += ny * push;
+          o.tank.x -= nx * push;
+          o.tank.y -= ny * push;
+        }
+      });
+
+      const aimMag = Math.hypot(input.aimX, input.aimY);
+      if (aimMag > 0.08) {
+        const targetAngle = Math.atan2(input.aimY, input.aimX);
+        const diff = normalizeAngle(targetAngle - t.turretAngle);
+        const maxStep = 13.5 * totalTurretTurnMult * dt;
+        t.turretAngle = normalizeAngle(t.turretAngle + clamp(diff, -maxStep, maxStep));
+      }
+
+      const steerInputMag = Math.hypot(input.steerX, input.moveY);
+      const targetSteer = moveMode === 'BABY'
+        ? (steerInputMag > 0.05
+          ? clamp(normalizeAngle(Math.atan2(input.moveY, input.steerX) - t.bodyAngle) * 1.4, -0.48, 0.48)
+          : 0)
+        : clamp(input.steerX * 0.48, -0.48, 0.48);
+      t.steerAngle = (t.steerAngle || 0) + (targetSteer - (t.steerAngle || 0)) * Math.min(1, 14 * dt);
+
+      if (ammoSpec.id === 'LASER') {
+        if (input.fireHeld) {
+          t.laserCharging = true;
+          t.laserChargeTime = Math.min(5, (t.laserChargeTime || 0) + dt);
+        } else if (t.laserCharging) {
+          mpReleaseLaser(p);
+          t.laserCharging = false;
+          t.laserChargeTime = 0;
+        }
+      } else {
+        if (t.laserCharging) {
+          t.laserCharging = false;
+          t.laserChargeTime = 0;
+        }
+        if (input.fireHeld) mpFireWeapon(p);
+      }
+    }
+
+    function mpBounceBullet(b, nx, ny) {
+      if (b.bounces <= 0) return false;
+      const dot = b.vx * nx + b.vy * ny;
+      b.vx -= 2 * dot * nx;
+      b.vy -= 2 * dot * ny;
+      b.bounces--;
+      b.x += nx * 5;
+      b.y += ny * 5;
+      sfx.ricochet();
+      return true;
+    }
+
+    function mpImpactVfx(x, y, color, count = 8) {
+      spawnExplosion(x, y, color, count);
+      particles.push({
+        x, y, vx: 0, vy: 0, r: 12, isRing: true,
+        color, life: 0.16, maxLife: 0.16
+      });
+    }
+
+    function mpSpawnIncendiaryZone(ownerSlot, x, y) {
+      spawnFireZone(x, y, false);
+      const fz = fireZones[fireZones.length - 1];
+      if (fz) fz.ownerSlot = ownerSlot;
+    }
+
+    function mpApplyBulletHit(b, target) {
+      if (b.explosiveRadius > 0) {
+        mpExplodeAt(b.x, b.y, b.explosiveRadius, b.damage, b.ownerSlot);
+      } else {
+        damageMpTank(target, b.damage, b.ownerSlot, b.x, b.y);
+        if (b.ammoId === 'EMP' || b.ammoId === 'JAMMER') {
+          target.jamTimer = Math.max(target.jamTimer || 0, 1.8);
+          spawnFloatingText(target.tank.x, target.tank.y - 38, b.ammoId === 'EMP' ? '⚡ TÊ LIỆT!' : '📡 NHIỄU!', '#38bdf8');
+        } else if (b.ammoId === 'LIGHTNING') {
+          const chain = mp.players.find((o) =>
+            o.alive && o.slot !== target.slot && o.slot !== b.ownerSlot && o.tank
+            && dist(o.tank.x, o.tank.y, target.tank.x, target.tank.y) < 220
+          );
+          if (chain) damageMpTank(chain, b.damage * 0.5, b.ownerSlot, chain.tank.x, chain.tank.y);
+        } else if (b.ammoId === 'INCENDIARY') {
+          target.burnTimer = Math.max(target.burnTimer || 0, 2);
+          target.burnTick = 0;
+          mpSpawnIncendiaryZone(b.ownerSlot, b.x, b.y);
+        }
+      }
+      mpImpactVfx(b.x, b.y, b.color, 10);
+    }
+
+    function updateMpBullets(dt) {
+      for (let i = mpBullets.length - 1; i >= 0; i--) {
+        if (!mpMatch.active) return;
+        const b = mpBullets[i];
+        b.life -= dt;
+        if (b.life <= 0) {
+          mpBullets.splice(i, 1);
+          continue;
+        }
+
+        if (b.ammoId === 'HOMING') {
+          let nearest = null;
+          let nd = Infinity;
+          for (const p of mp.players) {
+            if (!p.alive || !p.tank || p.slot === b.ownerSlot) continue;
+            const d = dist(b.x, b.y, p.tank.x, p.tank.y);
+            if (d < nd) { nd = d; nearest = p; }
+          }
+          if (nearest) {
+            const targetAng = Math.atan2(nearest.tank.y - b.y, nearest.tank.x - b.x);
+            const curAng = Math.atan2(b.vy, b.vx);
+            const diff = normalizeAngle(targetAng - curAng);
+            const na = curAng + clamp(diff, -4.5 * dt, 4.5 * dt);
+            const speed = Math.hypot(b.vx, b.vy);
+            b.vx = Math.cos(na) * speed;
+            b.vy = Math.sin(na) * speed;
+          }
+        }
+
+        const speed = Math.hypot(b.vx, b.vy);
+        const steps = Math.max(1, Math.ceil((speed * dt) / 14));
+        let removed = false;
+
+        for (let s = 0; s < steps && !removed; s++) {
+          b.x += (b.vx * dt) / steps;
+          b.y += (b.vy * dt) / steps;
+
+          if (b.x < 0 || b.x > MAP_SIZE || b.y < 0 || b.y > MAP_SIZE) {
+            const ex = clamp(b.x, 0, MAP_SIZE);
+            const ey = clamp(b.y, 0, MAP_SIZE);
+            if (b.explosiveRadius > 0) {
+              mpExplodeAt(ex, ey, b.explosiveRadius, b.damage, b.ownerSlot);
+              removed = true;
+            } else if (b.ammoId === 'INCENDIARY') {
+              mpSpawnIncendiaryZone(b.ownerSlot, ex, ey);
+              removed = true;
+            } else {
+              const nx = b.x < 0 ? 1 : b.x > MAP_SIZE ? -1 : 0;
+              const ny = b.y < 0 ? 1 : b.y > MAP_SIZE ? -1 : 0;
+              if (!mpBounceBullet(b, nx, ny)) removed = true;
+            }
+            break;
+          }
+
+          for (const r of rocks) {
+            if (dist(b.x, b.y, r.x, r.y) < r.r) {
+              if (b.explosiveRadius > 0) {
+                mpExplodeAt(b.x, b.y, b.explosiveRadius, b.damage, b.ownerSlot);
+                removed = true;
+              } else if (b.ammoId === 'INCENDIARY') {
+                mpSpawnIncendiaryZone(b.ownerSlot, b.x, b.y);
+                removed = true;
+              } else {
+                mpImpactVfx(b.x, b.y, '#94a3b8', 8);
+                const d = Math.max(0.001, dist(b.x, b.y, r.x, r.y));
+                if (!mpBounceBullet(b, (b.x - r.x) / d, (b.y - r.y) / d)) removed = true;
+              }
+              break;
+            }
+          }
+          if (removed) break;
+
+          for (let ti = trees.length - 1; ti >= 0; ti--) {
+            const tr = trees[ti];
+            if (dist(b.x, b.y, tr.x, tr.y) > tr.r * 0.85) continue;
+            if (b.explosiveRadius > 0) {
+              mpExplodeAt(b.x, b.y, b.explosiveRadius, b.damage, b.ownerSlot);
+              removed = true;
+            } else {
+              if (b.ammoId === 'INCENDIARY') mpSpawnIncendiaryZone(b.ownerSlot, b.x, b.y);
+              tr.hp = (tr.hp || 3) - Math.max(1, b.damage * 0.5);
+              mpImpactVfx(b.x, b.y, '#22c55e', 8);
+              spawnExplosion(b.x, b.y, '#166534', 6);
+              if (tr.hp <= 0) {
+                trees.splice(ti, 1);
+                spawnExplosion(tr.x, tr.y, '#16a34a', 18);
+                spawnExplosion(tr.x, tr.y, '#78350f', 10);
+              }
+              if (!b.piercing) removed = true;
+            }
+            break;
+          }
+          if (removed) break;
+
+          for (let oi = oilBarrels.length - 1; oi >= 0; oi--) {
+            if (dist(b.x, b.y, oilBarrels[oi].x, oilBarrels[oi].y) < oilBarrels[oi].r) {
+              if (b.explosiveRadius > 0) {
+                mpExplodeAt(b.x, b.y, b.explosiveRadius, b.damage, b.ownerSlot);
+              }
+              mpExplodeOilBarrel(oi, b.ownerSlot);
+              removed = true;
+              break;
+            }
+          }
+          if (removed) break;
+
+          for (const d of mpDecoys) {
+            if (d.ownerSlot === b.ownerSlot) continue;
+            if (dist(b.x, b.y, d.x, d.y) < d.radius + 4) {
+              if (b.explosiveRadius > 0) mpExplodeAt(b.x, b.y, b.explosiveRadius, b.damage, b.ownerSlot);
+              d.hitsLeft--;
+              d.flashTimer = 0.2;
+              mpImpactVfx(b.x, b.y, '#22d3ee', 8);
+              removed = true;
+              break;
+            }
+          }
+          if (removed) break;
+
+          for (let hi = mpHumvees.length - 1; hi >= 0; hi--) {
+            const h = mpHumvees[hi];
+            if (h.ownerSlot === b.ownerSlot) continue;
+            if (dist(b.x, b.y, h.x, h.y) < h.radius + 4) {
+              if (b.explosiveRadius > 0) mpExplodeAt(b.x, b.y, b.explosiveRadius, b.damage, b.ownerSlot);
+              h.hp--;
+              h.flashTimer = 0.25;
+              mpImpactVfx(b.x, b.y, '#a3e635', 8);
+              if (h.hp <= 0) {
+                spawnExplosion(h.x, h.y, '#a3e635', 22);
+                mpHumvees.splice(hi, 1);
+              }
+              removed = true;
+              break;
+            }
+          }
+          if (removed) break;
+
+          for (const p of mp.players) {
+            if (!p.alive || !p.tank || p.slot === b.ownerSlot || b.hitSlots.includes(p.slot)) continue;
+            if (p.tank.jumpTimer > 0) continue; // nhảy qua đạn
+
+            // Trường lực: chặn đạn & 45% phản đòn (giống Wave/Practice)
+            if (p.tank.shieldTimer > 0 && dist(b.x, b.y, p.tank.x, p.tank.y) < p.tank.radius + 18) {
+              if (Math.random() < 0.45) {
+                b.ownerSlot = p.slot;
+                b.vx = -b.vx * 1.25;
+                b.vy = -b.vy * 1.25;
+                b.color = '#38bdf8';
+                b.life = 1.6;
+                b.hitSlots = [];
+                mpImpactVfx(b.x, b.y, '#38bdf8', 12);
+                spawnFloatingText(p.tank.x, p.tank.y - 34, '💠 PHẢN ĐÒN!', '#38bdf8');
+                sfx.parry();
+              } else {
+                mpImpactVfx(b.x, b.y, '#60a5fa', 10);
+                sfx.ricochet();
+                removed = true;
+              }
+              break;
+            }
+
+            // Dash né đạn
+            if (p.tank.dashTimer > 0 && dist(b.x, b.y, p.tank.x, p.tank.y) <= p.tank.radius + 38) {
+              mpImpactVfx(b.x, b.y, '#38bdf8', 16);
+              sfx.parry();
+              triggerRumble(140, 0.6, 0.5, 3);
+              removed = true;
+              break;
+            }
+
+            // CIWS bắn hạ đạn
+            if (p.tank.ciwsActiveTimer > 0 && (p.tank.ciwsShotsLeft || 0) > 0
+                && (p.tank.ciwsFireDelay || 0) <= 0
+                && dist(b.x, b.y, p.tank.x, p.tank.y) < 230) {
+              p.tank.ciwsAngle = Math.atan2(b.y - p.tank.y, b.x - p.tank.x);
+              ciwsTracers.push({ x1: p.tank.x, y1: p.tank.y, x2: b.x, y2: b.y, life: 0.16 });
+              spawnExplosion(b.x, b.y, '#fbbf24', 10);
+              sfx.ciwsBurst();
+              triggerRumble(95, 0.55, 0.35, 3);
+              p.tank.ciwsShotsLeft--;
+              p.tank.ciwsFireDelay = 0.22;
+              if (p.tank.ciwsShotsLeft <= 0) p.tank.ciwsActiveTimer = 0;
+              removed = true;
+              break;
+            }
+
+            if (dist(b.x, b.y, p.tank.x, p.tank.y) < p.tank.radius + 4) {
+              mpApplyBulletHit(b, p);
+              b.hitSlots.push(p.slot);
+              if (!b.piercing) removed = true;
+              break;
+            }
+          }
+        }
+
+        if (removed) mpBullets.splice(i, 1);
+      }
+    }
+
+    function updateMpSkills(dt) {
+      for (let i = smokeClouds.length - 1; i >= 0; i--) {
+        const s = smokeClouds[i];
+        s.life -= dt;
+        s.x += (s.vx || 0) * dt;
+        s.y += (s.vy || 0) * dt;
+        if (s.life <= 0) smokeClouds.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.92;
+        pt.vy *= 0.92;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      for (let i = mpDecoys.length - 1; i >= 0; i--) {
+        const d = mpDecoys[i];
+        d.life -= dt;
+        d.flashTimer = Math.max(0, (d.flashTimer || 0) - dt);
+        d.x += Math.cos(d.bodyAngle) * d.speed * dt;
+        d.y += Math.sin(d.bodyAngle) * d.speed * dt;
+        d.treadPhase += d.speed * 0.65 * dt;
+        d.leftTreadPhase = d.treadPhase;
+        d.rightTreadPhase = d.treadPhase;
+        resolveTankObstacles(d, false);
+        if (d.life <= 0 || d.hitsLeft <= 0) {
+          spawnExplosion(d.x, d.y, '#22d3ee', 20);
+          sfx.uiTick();
+          mpDecoys.splice(i, 1);
+        }
+      }
+
+      for (let i = mpHumvees.length - 1; i >= 0; i--) {
+        const h = mpHumvees[i];
+        const owner = getMpPlayer(h.ownerSlot);
+        if (!owner || !owner.alive || !owner.tank || h.hp <= 0) {
+          mpHumvees.splice(i, 1);
+          continue;
+        }
+        h.flashTimer = Math.max(0, (h.flashTimer || 0) - dt);
+        const followAng = owner.tank.bodyAngle + (i % 2 === 0 ? -2.2 : 2.2);
+        const fx = owner.tank.x + Math.cos(followAng) * 75;
+        const fy = owner.tank.y + Math.sin(followAng) * 75;
+        const distToSlot = dist(h.x, h.y, fx, fy);
+        if (distToSlot > 18) {
+          const moveAng = Math.atan2(fy - h.y, fx - h.x);
+          const diff = normalizeAngle(moveAng - h.bodyAngle);
+          h.bodyAngle = normalizeAngle(h.bodyAngle + clamp(diff, -7 * dt, 7 * dt));
+          const moveSpd = Math.min(h.speed, distToSlot * 3.2);
+          h.x += Math.cos(h.bodyAngle) * moveSpd * dt;
+          h.y += Math.sin(h.bodyAngle) * moveSpd * dt;
+          h.treadPhase += moveSpd * 0.6 * dt;
+        }
+        resolveTankObstacles(h, false);
+
+        let nearest = null;
+        let minDist = 620;
+        for (const o of mp.players) {
+          if (!o.alive || !o.tank || o.slot === h.ownerSlot) continue;
+          const d = dist(h.x, h.y, o.tank.x, o.tank.y);
+          if (d < minDist) { minDist = d; nearest = o; }
+        }
+
+        h.fireCooldown = Math.max(0, h.fireCooldown - dt);
+        if (nearest) {
+          const aimAng = Math.atan2(nearest.tank.y - h.y, nearest.tank.x - h.x);
+          const tDiff = normalizeAngle(aimAng - h.turretAngle);
+          h.turretAngle = normalizeAngle(h.turretAngle + clamp(tDiff, -10 * dt, 10 * dt));
+          if (h.fireCooldown <= 0 && Math.abs(tDiff) < 0.25) {
+            h.fireCooldown = 1.25;
+            const bx = h.x + Math.cos(h.turretAngle) * 22;
+            const by = h.y + Math.sin(h.turretAngle) * 22;
+            mpBullets.push({
+              x: bx, y: by,
+              vx: Math.cos(h.turretAngle) * 820, vy: Math.sin(h.turretAngle) * 820,
+              ownerSlot: h.ownerSlot, ammoId: 'HUMVEE_MG', damage: 0.25,
+              bounces: 0, piercing: false, explosiveRadius: 0,
+              color: '#bef264', life: 1.1, hitSlots: []
+            });
+            spawnExplosion(bx, by, '#bef264', 4);
+            sfx.playTone(980, 420, 0.05, 'square', 0.1);
+          }
+        } else {
+          h.turretAngle = h.bodyAngle;
+        }
+      }
+      mp.players.forEach((p) => {
+        if (p.tank) p.tank.humveeCount = mpHumvees.filter((h) => h.ownerSlot === p.slot).length;
+      });
+
+      for (let i = mpMines.length - 1; i >= 0; i--) {
+        const m = mpMines[i];
+        m.armTimer = Math.max(0, (m.armTimer || 0) - dt);
+        if (m.armTimer > 0) continue;
+        const victim = mp.players.find((o) =>
+          o.alive && o.slot !== m.ownerSlot && o.tank && dist(o.tank.x, o.tank.y, m.x, m.y) < m.radius
+        );
+        if (victim) {
+          mpExplodeAt(m.x, m.y, 120, 3, m.ownerSlot);
+          spawnExplosion(m.x, m.y, '#f97316', 22);
+          sfx.explosion();
+          mpMines.splice(i, 1);
+        }
+      }
+
+      // --- CIWS: tháp súng tự quay theo đạn và bắn hạ đạn ---
+      for (const p of mp.players) {
+        if (!p.alive || !p.tank || !p.tank.hasCiws) continue;
+        const t = p.tank;
+        t.ciwsFireDelay = Math.max(0, (t.ciwsFireDelay || 0) - dt);
+        if (t.ciwsActiveTimer > 0) {
+          t.ciwsAngle = normalizeAngle((t.ciwsAngle || 0) + 6.5 * dt);
+          if (t.ciwsFireDelay <= 0 && (t.ciwsShotsLeft || 0) > 0) {
+            let closestIdx = -1;
+            let closestDist = 230;
+            for (let bi = 0; bi < mpBullets.length; bi++) {
+              const b = mpBullets[bi];
+              if (b.ownerSlot === p.slot) continue;
+              const d = dist(t.x, t.y, b.x, b.y);
+              if (d < closestDist) { closestDist = d; closestIdx = bi; }
+            }
+            if (closestIdx !== -1) {
+              const b = mpBullets[closestIdx];
+              t.ciwsAngle = Math.atan2(b.y - t.y, b.x - t.x);
+              ciwsTracers.push({ x1: t.x, y1: t.y, x2: b.x, y2: b.y, life: 0.16 });
+              spawnExplosion(b.x, b.y, '#fbbf24', 10);
+              mpBullets.splice(closestIdx, 1);
+              sfx.ciwsBurst();
+              triggerRumble(95, 0.55, 0.35, 3);
+              t.ciwsShotsLeft--;
+              t.ciwsFireDelay = 0.22;
+              if (t.ciwsShotsLeft <= 0) t.ciwsActiveTimer = 0;
+            }
+          }
+        } else {
+          t.ciwsAngle = t.turretAngle;
+        }
+      }
+      for (let i = ciwsTracers.length - 1; i >= 0; i--) {
+        ciwsTracers[i].life -= dt;
+        if (ciwsTracers[i].life <= 0) ciwsTracers.splice(i, 1);
+      }
+      for (let i = laserBeams.length - 1; i >= 0; i--) {
+        laserBeams[i].life -= dt;
+        if (laserBeams[i].life <= 0) laserBeams.splice(i, 1);
+      }
+
+      // --- Vùng lửa (thùng dầu / đạn lửa) ---
+      for (let i = fireZones.length - 1; i >= 0; i--) {
+        const fz = fireZones[i];
+        fz.life -= dt;
+        fz.sparkTimer = (fz.sparkTimer || 0) - dt;
+        if (fz.sparkTimer <= 0) {
+          fz.sparkTimer = 0.06;
+          const ang = Math.random() * Math.PI * 2;
+          const rd = Math.random() * fz.r * 0.85;
+          particles.push({
+            x: fz.x + Math.cos(ang) * rd,
+            y: fz.y + Math.sin(ang) * rd,
+            vx: (Math.random() - 0.5) * 20,
+            vy: -30 - Math.random() * 40,
+            r: 3.5 + Math.random() * 4.5,
+            color: fz.isOilFire
+              ? (Math.random() < 0.65 ? '#dc2626' : '#991b1b')
+              : (Math.random() < 0.65 ? '#f97316' : '#fde047'),
+            life: 0.35,
+            maxLife: 0.35
+          });
+        }
+        fz.damageTick = (fz.damageTick || 0) - dt;
+        const canDamage = fz.damageTick <= 0;
+        if (canDamage) fz.damageTick = 0.4;
+        for (const p of mp.players) {
+          if (!p.alive || !p.tank || p.tank.jumpTimer > 0) continue;
+          if (!fz.isOilFire && fz.ownerSlot != null && fz.ownerSlot === p.slot) continue;
+          if (dist(fz.x, fz.y, p.tank.x, p.tank.y) <= fz.r + p.tank.radius * 0.7) {
+            p.burnTimer = Math.max(p.burnTimer || 0, 1.5);
+            if (canDamage) damageMpTank(p, 0.5, -1, fz.x, fz.y);
+          }
+        }
+        if (fz.life <= 0) fireZones.splice(i, 1);
+      }
+
+      if (screenShakeTime > 0) screenShakeTime = Math.max(0, screenShakeTime - dt);
+    }
+
+    function updateMpCamera(dt) {
+      const aliveTargets = mp.players.filter((p) => p.tank && p.alive).map((p) => p.tank);
+      const allTargets = mp.players.filter((p) => p.tank).map((p) => p.tank);
+      const targets = aliveTargets.length ? aliveTargets : allTargets;
+      if (!targets.length) return;
+
+      const minX = Math.min(...targets.map((t) => t.x));
+      const maxX = Math.max(...targets.map((t) => t.x));
+      const minY = Math.min(...targets.map((t) => t.y));
+      const maxY = Math.max(...targets.map((t) => t.y));
+      const logicalW = canvas.width / dpr;
+      const logicalH = canvas.height / dpr;
+      const padding = 320;
+      const spanW = Math.max(maxX - minX + padding * 2, 900);
+      const spanH = Math.max(maxY - minY + padding * 2, 650);
+      const targetZoom = clamp(Math.min(logicalW / spanW, logicalH / spanH), 0.36, 1.15);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+
+      camera.zoom += (targetZoom - camera.zoom) * Math.min(1, 4 * dt);
+      const viewHalfW = logicalW / (2 * camera.zoom);
+      const viewHalfH = logicalH / (2 * camera.zoom);
+      const targetX = MAP_SIZE <= viewHalfW * 2 ? MAP_SIZE / 2 : clamp(cx, viewHalfW, MAP_SIZE - viewHalfW);
+      const targetY = MAP_SIZE <= viewHalfH * 2 ? MAP_SIZE / 2 : clamp(cy, viewHalfH, MAP_SIZE - viewHalfH);
+      camera.x += (targetX - camera.x) * Math.min(1, 5 * dt);
+      camera.y += (targetY - camera.y) * Math.min(1, 5 * dt);
+    }
+
+    function renderMulti() {
+      const logicalW = canvas.width / dpr;
+      const logicalH = canvas.height / dpr;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let shakeX = 0;
+      let shakeY = 0;
+      if (screenShakeTime > 0) {
+        shakeX = (Math.random() - 0.5) * screenShakeMagnitude * 2;
+        shakeY = (Math.random() - 0.5) * screenShakeMagnitude * 2;
+      }
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(camera.zoom * dpr, camera.zoom * dpr);
+      ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
+
+      ctx.fillStyle = '#131a22';
+      ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= MAP_SIZE; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, MAP_SIZE);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= MAP_SIZE; y += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(MAP_SIZE, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 24;
+      ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(12, 12, MAP_SIZE - 24, MAP_SIZE - 24);
+
+      for (const sp of mpSpawnPoints) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.25)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 52, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const fz of fireZones) {
+        const alpha = Math.min(1, fz.life / 0.4);
+        const flicker = Math.sin(performance.now() * 0.02 + fz.x) * 4;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const grad = ctx.createRadialGradient(fz.x, fz.y, 10, fz.x, fz.y, fz.r + flicker);
+        if (fz.isOilFire) {
+          grad.addColorStop(0, 'rgba(220, 38, 38, 0.78)');
+          grad.addColorStop(0.55, 'rgba(153, 27, 27, 0.65)');
+          grad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+          grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.35)');
+          grad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(fz.x, fz.y, fz.r + flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = fz.isOilFire ? 'rgba(239, 68, 68, 0.9)' : 'rgba(251, 146, 60, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.arc(fz.x, fz.y, fz.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const ob of oilBarrels) {
+        ctx.save();
+        ctx.translate(ob.x, ob.y);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.arc(4, 5, ob.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ob.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ob.r * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 12px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔥', 0, 1);
+        ctx.restore();
+      }
+
+      for (const r of rocks) {
+        ctx.save();
+        ctx.translate(r.x, r.y);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+        ctx.beginPath();
+        ctx.arc(6, 8, r.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = r.small ? '#475569' : '#334155';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        r.vertices.forEach((v, idx) => {
+          if (idx === 0) ctx.moveTo(v.x, v.y);
+          else ctx.lineTo(v.x, v.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.beginPath();
+        ctx.arc(-r.r * 0.2, -r.r * 0.2, r.r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const c of mpSupplyCrates) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(Math.sin(performance.now() * 0.002 + c.rot) * 0.08);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+        ctx.beginPath();
+        ctx.ellipse(4, 6, 20, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#b45309';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-18, -18, 36, 36, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(18, 0);
+        ctx.moveTo(0, -18);
+        ctx.lineTo(0, 18);
+        ctx.stroke();
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 13px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('📦', 0, 1);
+        ctx.restore();
+      }
+
+      for (const item of mpPickups) {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        const blink = item.life < 1.5 ? (Math.sin(performance.now() * 0.02) > 0 ? 0.3 : 1) : 1;
+        ctx.globalAlpha = blink;
+        const spec = item.type === 'AMMO' ? AMMO_CATALOG[item.ammoId] : null;
+        const color = item.type === 'HP' ? '#22c55e' : item.type === 'ARMOR' ? '#38bdf8' : (spec ? spec.color : '#fbbf24');
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = 'bold 10px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.type === 'AMMO' ? `+${item.amount}` : item.type === 'HP' ? '+HP' : '+ARM', 0, 0);
+        ctx.restore();
+      }
+
+      for (const m of mpMines) {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        const pulse = m.armTimer > 0 ? 0.3 : 0.55 + Math.sin(performance.now() * 0.012) * 0.25;
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = m.armTimer > 0 ? '#94a3b8' : '#f97316';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = m.armTimer > 0 ? '#facc15' : '#ef4444';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const d of mpDecoys) {
+        ctx.save();
+        ctx.globalAlpha = 0.75;
+        drawTank(ctx, d, true, false);
+        ctx.restore();
+      }
+
+      for (const h of mpHumvees) {
+        drawHumvee(ctx, h);
+      }
+
+      for (const b of mpBullets) {
+        ctx.save();
+        ctx.fillStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.ammoId === 'EXPLOSIVE' ? 6.5 : b.ammoId === 'EMP' ? 4 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const tr of ciwsTracers) {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(tr.x1, tr.y1);
+        ctx.lineTo(tr.x2, tr.y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const beam of laserBeams) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)';
+        ctx.lineWidth = beam.width;
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(beam.x1, beam.y1);
+        ctx.lineTo(beam.x2, beam.y2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = Math.max(1, beam.width * 0.3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const p of mp.players) {
+        if (!p.tank || !p.alive) continue;
+        p.tank.previewAmmoId = getMpAmmoSpec(p).id;
+        const color = (MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED).hex;
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.tank.x, p.tank.y, p.tank.radius + 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        drawTank(ctx, p.tank, true, false);
+
+        if (p.tank.shieldTimer > 0) {
+          ctx.save();
+          const pulseR = p.tank.radius + 16 + Math.sin(performance.now() * 0.015) * 2;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.tank.x, p.tank.y, pulseR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (p.tank.laserCharging) {
+          const pct = clamp((p.tank.laserChargeTime || 0) / 5, 0, 1);
+          ctx.save();
+          ctx.strokeStyle = pct >= 1 ? '#fbbf24' : '#f87171';
+          ctx.lineWidth = 4;
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.tank.x, p.tank.y, p.tank.radius + 14, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      for (const t of trees) {
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.arc(6, 8, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#15803d';
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(-t.r * 0.18, -t.r * 0.18, t.r * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const s of smokeClouds) {
+        const alpha = Math.min(0.85, (s.life / s.maxLife) * 0.9);
+        ctx.fillStyle = `rgba(203, 213, 225, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const pt of particles) {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.globalAlpha = alpha;
+        if (pt.isRing) {
+          const progress = 1 - alpha;
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = 4 * alpha;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r * (0.25 + 0.75 * progress), 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      for (const ft of floatingTexts) {
+        const alpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = ft.color;
+        ctx.font = '800 15px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      mp.players.forEach((p) => {
+        if (!p.tank || !p.alive) return;
+        const sx = (p.tank.x - camera.x) * camera.zoom + logicalW / 2;
+        const sy = (p.tank.y - camera.y) * camera.zoom + logicalH / 2;
+        if (sx < -80 || sx > logicalW + 80 || sy < -60 || sy > logicalH + 60) return;
+        const color = (MP_COLOR_CATALOG[p.color] || MP_COLOR_CATALOG.RED).hex;
+        ctx.save();
+        ctx.font = '800 12px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+        ctx.strokeText(p.name, sx, sy - 34);
+        ctx.fillStyle = color;
+        ctx.fillText(p.name, sx, sy - 34);
+        const w = 44;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
+        ctx.fillRect(sx - w / 2, sy - 28, w, 4);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(sx - w / 2, sy - 28, w * clamp(p.tank.hp / p.tank.maxHp, 0, 1), 4);
+        ctx.restore();
+      });
+    }
+
     // --- MAIN SIMULATION UPDATE ---
     function update(dt) {
       if (isPortraitBlocked) return; // Dừng toàn bộ trò chơi khi màn hình đang xoay dọc
@@ -5007,6 +8387,10 @@
       }
 
       readInputs(dt);
+      if (isMultiplayerMode) {
+        if (mp.phase === 'PLAYING') updateMulti(dt);
+        return;
+      }
       if (gameState !== 'PLAYING' || !player) return;
 
       if (!isPracticeMode) {
@@ -6360,8 +9744,8 @@
         hullGrad.addColorStop(0, '#0e7490');
         hullGrad.addColorStop(1, '#06b6d4');
       } else if (isPlayer) {
-        hullGrad.addColorStop(0, '#1e293b');
-        hullGrad.addColorStop(1, '#334155');
+        hullGrad.addColorStop(0, tank.hullColor ? '#0f172a' : '#1e293b');
+        hullGrad.addColorStop(1, tank.hullColor || '#334155');
       } else {
         hullGrad.addColorStop(0, '#27272a');
         hullGrad.addColorStop(1, '#3f3f46');
@@ -6413,20 +9797,20 @@
         ctx.fillRect(len * 0.36, -wid / 2 + 5, 4, wid - 10);
       } else {
         ctx.fillStyle = hullGrad;
-        ctx.strokeStyle = isClone ? '#67e8f9' : (isPlayer ? '#22c55e' : enemyStroke);
+        ctx.strokeStyle = isClone ? '#67e8f9' : (isPlayer ? (tank.hullColor || '#22c55e') : enemyStroke);
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(-len / 2, -wid / 2 + 2, len, wid - 4, 6);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = isClone ? '#cffafe' : (isPlayer ? '#4ade80' : '#fb7185');
+        ctx.fillStyle = isClone ? '#cffafe' : (isPlayer ? (tank.hullColor || '#4ade80') : '#fb7185');
         ctx.fillRect(len / 2 - 5, -wid / 2 + 6, 3, 6);
         ctx.fillRect(len / 2 - 5, wid / 2 - 12, 3, 6);
       }
 
       // --- NGOẠI HÌNH PHỤ KIỆN THEO KỸ NĂNG TRANG BỊ ---
-      if (isPlayer) {
+      if (isPlayer && !tank.hideSkillAccessories) {
         const activeSkill = tank.specialSkill || playerLoadout.specialSkill;
 
         // 1. Xả khói ẩn thân: 1 bình nhiên liệu màu trắng phía sau thân xe (-len / 2)
@@ -6474,7 +9858,9 @@
 
         // 3. Gọi xe Humvee: Cuối phải thân xe có 2 đèn đỏ, mỗi khi spawn 1 chiếc thì đèn chuyển xanh
         if (activeSkill === 'HUMVEE') {
-          const spawnedCount = isPlayer && tank === player ? humvees.length : 0;
+          const spawnedCount = tank.humveeCount != null
+            ? tank.humveeCount
+            : (isPlayer && tank === player ? humvees.length : 0);
           const lightPositions = [
             { lx: -len / 2 + 6, ly: wid / 2 - 6 },
             { lx: -len / 2 + 14, ly: wid / 2 - 6 }
@@ -6859,7 +10245,7 @@
         }
       }
 
-      if (isPlayer && !isClone && tank.hasCiws) {
+      if (isPlayer && !isClone && tank.hasCiws && !tank.hideSkillAccessories) {
         ctx.save();
         ctx.rotate(tank.ciwsAngle || 0);
         ctx.fillStyle = tank.ciwsActiveTimer > 0 ? '#fbbf24' : '#94a3b8';
@@ -7184,6 +10570,10 @@
     }
 
     function render() {
+      if (isMultiplayerMode && mp.phase === 'PLAYING') {
+        renderMulti();
+        return;
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       ctx.save();
@@ -8239,11 +11629,121 @@
     }
 
     // --- EVENT LISTENERS ---
-    document.getElementById('storyBtn').addEventListener('click', () => {
+    document.getElementById('multiBtn').addEventListener('click', () => {
       sfx.uiTick();
-      triggerRumble(90, 0.3, 0.2, 2);
-      alert('🚧 Đang cập nhật game! Chế độ Story Mode sẽ sớm ra mắt.');
+      openMultiHub();
     });
+
+    // --- MULTI MODE UI LISTENERS (M1) ---
+    document.getElementById('closeMultiHubBtn').addEventListener('click', closeMultiHub);
+    document.getElementById('backFromMultiHubBtn').addEventListener('click', closeMultiHub);
+    document.getElementById('openCreateRoomBtn').addEventListener('click', openCreateRoom);
+    document.getElementById('openJoinRoomBtn').addEventListener('click', openJoinRoom);
+
+    document.getElementById('closeCreateRoomBtn').addEventListener('click', () => closeCreateRoom());
+    document.getElementById('backFromCreateRoomBtn').addEventListener('click', () => closeCreateRoom());
+    document.getElementById('mpCreateConfirmBtn').addEventListener('click', handleCreateRoom);
+
+    document.getElementById('mpRoomNameInput').addEventListener('input', (e) => {
+      mpCreateDraft.name = e.target.value;
+      updateCreateRoomUI();
+    });
+    document.getElementById('mpRoomPasswordInput').addEventListener('input', (e) => {
+      mpCreateDraft.password = e.target.value;
+      updateCreateRoomUI();
+    });
+    document.querySelectorAll('[data-mp-step]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const box = btn.closest('[data-target]');
+        if (!box) return;
+        stepMpCreateField(box.dataset.target, Number(btn.dataset.mpStep) || 0);
+      });
+    });
+    document.querySelectorAll('[data-mp-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => setMpCreateMode(btn.dataset.mpMode));
+    });
+    document.querySelectorAll('[data-mp-control]').forEach((btn) => {
+      btn.addEventListener('click', () => setMpCreateControl(btn.dataset.mpControl));
+    });
+
+    document.getElementById('closeJoinRoomBtn').addEventListener('click', () => closeJoinRoom());
+    document.getElementById('backFromJoinRoomBtn').addEventListener('click', () => closeJoinRoom());
+    document.getElementById('joinRoomList').addEventListener('click', (e) => {
+      const joinBtn = e.target.closest('[data-room-join]');
+      if (joinBtn) {
+        requestJoinRoom(joinBtn.dataset.roomJoin);
+        return;
+      }
+      const confirmBtn = e.target.closest('[data-room-confirm]');
+      if (confirmBtn) {
+        confirmJoinRoomPassword(confirmBtn.dataset.roomConfirm);
+        return;
+      }
+      const cancelBtn = e.target.closest('[data-room-cancel]');
+      if (cancelBtn) {
+        cancelJoinRoomPassword();
+      }
+    });
+    document.getElementById('joinRoomList').addEventListener('keydown', (e) => {
+      if (e.target.id === 'joinRoomPasswordInput' && e.key === 'Enter') {
+        e.preventDefault();
+        if (mp.joinPromptRoomId) confirmJoinRoomPassword(mp.joinPromptRoomId);
+      }
+    });
+
+    // --- MULTI MODE LOBBY & LOADOUT LISTENERS (M2) ---
+    document.getElementById('mpWaitingBackBtn').addEventListener('click', backFromWaitingRoom);
+    document.getElementById('mpWaitingNextBtn').addEventListener('click', advanceFromWaitingRoom);
+    document.getElementById('mpWaitingPlayers').addEventListener('click', (e) => {
+      const readyBtn = e.target.closest('[data-ready-slot]');
+      if (readyBtn) toggleMpReady(Number(readyBtn.dataset.readySlot));
+    });
+    document.getElementById('mpLoadoutBackBtn').addEventListener('click', backToWaitingRoom);
+    document.getElementById('mpLoadoutStartBtn').addEventListener('click', startMpMatch);
+    document.getElementById('mpLoadoutPlayers').addEventListener('click', (e) => {
+      const stepBtn = e.target.closest('[data-loadout-slot][data-loadout-dir]');
+      if (stepBtn) {
+        const slot = Number(stepBtn.dataset.loadoutSlot);
+        const key = stepBtn.dataset.loadoutKey;
+        const dir = Number(stepBtn.dataset.loadoutDir);
+        const p = getMpPlayer(slot);
+        if (p) {
+          p.focusIndex = MP_LOADOUT_FIELDS.findIndex((f) => f.key === key);
+          changeMpLoadoutField(slot, dir, key);
+        }
+        return;
+      }
+      const confirmBtn = e.target.closest('[data-loadout-confirm]');
+      if (confirmBtn) {
+        confirmMpLoadout(Number(confirmBtn.dataset.loadoutConfirm));
+        return;
+      }
+      const fieldRow = e.target.closest('[data-loadout-field]');
+      if (fieldRow) {
+        const [slot, idx] = fieldRow.dataset.loadoutField.split(':').map(Number);
+        const p = getMpPlayer(slot);
+        if (p && !p.locked) {
+          p.focusIndex = idx;
+          sfx.uiTick();
+          renderMpLoadoutPanels();
+        }
+      }
+    });
+    window.addEventListener('gamepadconnected', () => {
+      if (!mpWaitingRoomModal.classList.contains('hidden')) { syncMpGamepadAssignments(); renderMpWaitingRoom(); }
+      if (!mpLoadoutModal.classList.contains('hidden')) { syncMpGamepadAssignments(); renderMpLoadoutPanels(); }
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      if (!mpWaitingRoomModal.classList.contains('hidden')) { syncMpGamepadAssignments(); renderMpWaitingRoom(); }
+      if (!mpLoadoutModal.classList.contains('hidden')) { syncMpGamepadAssignments(); renderMpLoadoutPanels(); }
+    });
+
+    // --- ROUND END & FINAL SUMMARY LISTENERS (M4) ---
+    document.getElementById('mpRoundEndNextBtn').addEventListener('click', proceedFromMpRoundEnd);
+    document.getElementById('mpRoundEndExitBtn').addEventListener('click', exitMpToMenu);
+    document.getElementById('mpSummaryReplayBtn').addEventListener('click', replayMpFromSummary);
+    document.getElementById('mpSummaryExitBtn').addEventListener('click', exitMpToMenu);
 
     document.getElementById('startBtn').addEventListener('click', () => {
       sfx.uiConfirm();
@@ -8567,6 +12067,16 @@
       }
 
       keys[e.code] = true;
+
+      if (!mpWaitingRoomModal.classList.contains('hidden') || !mpLoadoutModal.classList.contains('hidden')) {
+        handleMpLobbyKeyDown(e);
+        return;
+      }
+
+      if (isMultiplayerMode && mp.phase === 'PLAYING') {
+        handleMpBattleKeyDown(e);
+        return;
+      }
 
       if (gameState !== 'PLAYING') {
         if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); moveUIFocusVertical(-1); }
